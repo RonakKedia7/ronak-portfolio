@@ -349,7 +349,7 @@
 
 .panel-echo {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 13rem);
+  grid-template-columns: minmax(0, 1fr) minmax(0, clamp(11rem, 14.5vw, 13rem));
   gap: 1.5rem;
   align-items: center;
 }
@@ -620,6 +620,9 @@
   .contact {
     grid-template-columns: minmax(0, 1fr);
   }
+  .project-title-big {
+    font-size: clamp(2.5rem, 16vw, 4rem);
+  }
   .rks-stage {
     width: 230px;
     max-width: 66%;
@@ -681,8 +684,17 @@
   }
 }
 
+/* Echo needs the width for its text beside the screenshot. */
+@media (min-width: 768px) and (max-width: 1279px) {
+  .panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .panel-echo {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 13rem);
+  }
+}
+
 @media (min-width: 768px) and (max-width: 1023px) {
-  .panels,
   .contact {
     grid-template-columns: minmax(0, 1fr);
   }

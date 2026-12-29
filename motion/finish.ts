@@ -49,7 +49,16 @@ export function createFinish(ballRadius: number, onEnd: () => void): Finish | nu
   const exit = { x: contact.x + width * 0.07, y: -ballRadius * 9 };
   const hit = { swing: 0, fade: 0, flash: 0, fly: 0, dust: 0, wash: 0 };
 
-  const flood = (on: boolean) => (root.dataset.flood = on ? "on" : "off");
+  // Phones colour their toolbars to match the page.
+  const bars = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  const night = bars?.content ?? "";
+  const pink = getComputedStyle(root).getPropertyValue("--color-ball").trim();
+  const flood = (on: boolean) => {
+    const now = on ? "on" : "off";
+    if (root.dataset.flood === now) return;
+    root.dataset.flood = now;
+    if (bars) bars.content = on ? pink : night;
+  };
   const paint = () => {
     wash.style.transform = `translate(${contact.x}px, ${contact.y}px) scale(${hit.wash.toFixed(4)})`;
     flood(hit.wash > 0.28);
@@ -100,6 +109,9 @@ export function createFinish(ballRadius: number, onEnd: () => void): Finish | nu
       paint();
     },
     seen: (scroll) => scroll > start - height && scroll < start + track.offsetHeight - height * 0.4,
-    stop: () => void shot.kill(),
+    stop() {
+      shot.kill();
+      if (bars) bars.content = night;
+    },
   };
 }

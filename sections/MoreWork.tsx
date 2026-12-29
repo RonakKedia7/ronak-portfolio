@@ -9,11 +9,13 @@ import { projects } from "@/content/projects";
 export function MoreWork() {
   return (
     <Section id="more-work" className="step-3">
-      <BallStop at={0.5} className="top-0 left-[45%] w-12 max-md:left-auto max-md:right-1 max-md:w-4" />
+      <BallStop at={0.5} className="top-0 left-[45%] w-12 max-md:-top-6" />
       <div className="panels">
         {/* Down the side margin, clear of the panels. */}
         <BallStop at={0.5} className="-top-28 left-[calc(var(--gutter)*-0.5-0.875rem)] w-7 max-md:hidden" />
         <BallStop at={0.55} className="bottom-12 left-[calc(var(--gutter)*-0.5-0.875rem)] w-7 max-md:hidden" />
+        <BallStop className="-top-4 right-[calc(var(--gutter)*-0.5-0.5rem)] w-4 md:hidden" />
+        <BallStop at={0.7} className="bottom-0 right-[calc(var(--gutter)*-0.5-0.5rem)] w-4 md:hidden" />
         <article aria-labelledby="scorehive-title" data-ball-light className="panel">
           <h3 id="scorehive-title" className="panel-title">
             ScoreHive <span className="tag">In progress</span>
@@ -44,8 +46,8 @@ export function MoreWork() {
       </div>
       {/* Along the ground: the ball rolls the length of this line. */}
       <div data-ball-light className="ground">
-        <BallStop at={0.86} land className="bottom-0 left-[2%] w-14 max-md:left-auto max-md:right-1 max-md:w-4" />
-        <BallStop at={0.5} className="bottom-0 left-[78%] w-14 max-md:left-2 max-md:w-6" />
+        <BallStop at={0.86} land className="bottom-0 left-[2%] w-14 max-md:left-auto max-md:right-3 max-md:w-11" />
+        <BallStop at={0.5} className="bottom-0 left-[78%] w-14 max-md:left-4 max-md:w-11" />
       </div>
     </Section>
   );

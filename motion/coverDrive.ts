@@ -1,5 +1,4 @@
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { createFlatBall } from "@/ball/flatBall";
 import type { BallFrame, BallRenderer, Point, TrailPoint } from "@/ball/types";
 import { createFinish, type Finish } from "./finish";
@@ -12,8 +11,6 @@ import { createRing, type Ring } from "./ring";
 import { drive, letterWidth, pointer, ripple, trailSeconds, travel } from "./settings";
 import { createStats } from "./stats";
 import { ballTurn } from "./turn";
-
-gsap.registerPlugin(ScrollTrigger);
 
 /** The ball is drawn in the coordinates of the scene that holds it. */
 type Space = "hero" | "page" | "ring" | "six";
@@ -77,6 +74,9 @@ function start(el: Elements, calm: boolean): () => void {
   // ---- Measurements, in pixels inside the stage ----
   let width = 1;
   let height = 1;
+  /** Scroll positions where the ball starts to leave the name, and where it is struck. */
+  let leave = 0;
+  let launch = 1;
   let home = { x: 0, y: 0, r: 1 };
   let text = { left: 0, top: 0, width: 1 };
   let contact: Point = { x: 0, y: 0 };
@@ -132,7 +132,10 @@ function start(el: Elements, calm: boolean): () => void {
     const letters = word.getBoundingClientRect();
     const gap = slot.getBoundingClientRect();
     width = stage.clientWidth;
-    height = stage.clientHeight;
+    // The introduction fills the screen with a phone's toolbars showing; the stage is a little taller.
+    height = copy.offsetHeight;
+    leave = track.offsetTop;
+    launch = leave + (track.offsetHeight - stage.offsetHeight) * drive.approachScroll;
     home = { x: gap.left - frame.left + gap.width / 2, y: gap.top - frame.top + gap.height / 2, r: gap.width / 2 };
     text = { left: letters.left - frame.left, top: letters.top - frame.top, width: letters.width };
     contact = { x: width * 0.54, y: height * 0.725 };
@@ -145,18 +148,17 @@ function start(el: Elements, calm: boolean): () => void {
   /** The travelling ball needs the full-page canvas, so the drawn ball stays home. */
   function planJourney() {
     const small = smallRadius();
-    const scroll = track.offsetTop + (track.offsetHeight - height) * drive.approachScroll;
     finish?.stop();
     ring = finish = journey = null;
     if (!calm && renderer.kind === "gl") {
-      const radius = clamp(width * 0.019, 14, 34);
+      const radius = clamp(width * 0.019, 18, 34);
       ring = createRing(radius);
       finish = createFinish(radius, () => {
         joining = true;
         wake();
       });
       journey = createJourney(
-        { scroll, x: width + small * 8, y: scroll + contact.y + height * 0.13, r: small },
+        { scroll: launch, x: width + small * 8, y: launch + contact.y + height * 0.13, r: small },
         { height, tallest },
         { ring, finish },
       );
@@ -386,6 +388,8 @@ function start(el: Elements, calm: boolean): () => void {
       if (!now) journey?.lighting.update(-Infinity, 0, -1e6);
     }
     if (!journey) return;
+    // Back in the opening shot, perhaps by a jump: the last one has not happened yet.
+    if (!travelling && finish && finish.state() !== "before") finish.settle(false);
     if (travelling) {
       const scroll = window.scrollY;
       const from = travelled;
@@ -457,18 +461,13 @@ function start(el: Elements, calm: boolean): () => void {
   }
 
   // ---- Inputs ----
-  const scroll = ScrollTrigger.create({
-    trigger: track,
-    start: "top top",
-    end: "bottom bottom",
-    onUpdate: (self) => aimFor(self.progress),
-    onRefresh: (self) => aimFor(self.progress),
-  });
-
-  function aimFor(progress: number) {
-    target = calm ? 0 : clamp(progress / drive.approachScroll);
-    wake();
+  function aimForScroll() {
+    const before = target;
+    target = calm ? 0 : clamp((window.scrollY - leave) / Math.max(launch - leave, 1));
+    // Below the hero, only the travelling ball follows the scroll.
+    if (target !== before || (journey && target >= 1)) wake();
   }
+  window.addEventListener("scroll", aimForScroll, listen);
 
   function remeasure() {
     // A page kept in the background has no size.
@@ -477,12 +476,10 @@ function start(el: Elements, calm: boolean): () => void {
     name.style.setProperty("--wdth", String(letterWidth.rest));
     shownWidth = letterWidth.rest;
     measure();
+    aimForScroll();
     draw(stage.getBoundingClientRect().top, gsap.ticker.time);
     wake();
   }
-
-  // Below the hero, only the page's own scrolling moves the ball.
-  if (!calm) window.addEventListener("scroll", () => journey && target >= 1 && wake(), listen);
 
   window.addEventListener(
     "pointermove",
@@ -566,7 +563,6 @@ function start(el: Elements, calm: boolean): () => void {
     alive = false;
     listeners.abort();
     resized.disconnect();
-    scroll.kill();
     strike.kill();
     gsap.killTweensOf([press, spread]);
     finish?.stop();

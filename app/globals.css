@@ -32,6 +32,12 @@ html {
   background: var(--color-night);
   color: var(--color-floodlight);
   -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: rgb(255 62 120 / 0.25);
+}
+
+/* Seen when a phone's page is pulled past its end, and behind its toolbars. */
+html[data-flood="on"] {
+  background: var(--color-ball);
 }
 
 body {
@@ -62,15 +68,17 @@ main:focus {
 
 /* ---------- Hero ----------
    The track is taller than the screen; the stage sticks inside it.
-   Scrolling stays native: nothing is pinned or moved by script. */
+   Scrolling stays native: nothing is pinned or moved by script.
+   The stage is as tall as the screen with a phone's toolbars hidden (lvh), and
+   what it holds is placed for the screen with them showing (svh). */
 .hero-track {
-  height: 200svh;
+  height: calc(100lvh + 100svh);
 }
 
 .hero-stage {
   position: sticky;
   top: 0;
-  height: 100svh;
+  height: 100lvh;
   overflow: clip;
   background: var(--color-night);
   --name-size: min(20vw, 46svh);
@@ -98,7 +106,8 @@ main:focus {
 
 .hero-copy {
   position: absolute;
-  inset: 0;
+  inset: 0 0 auto;
+  height: 100svh;
   padding: clamp(5.5rem, 17.3svh, 10rem) var(--gutter) 0;
   display: grid;
   grid-template-columns: minmax(0, 47.5rem) minmax(0, 20rem);
@@ -122,7 +131,7 @@ main:focus {
   position: absolute;
   left: 0;
   right: 0;
-  top: 68.8%;
+  top: 68.8svh;
   font-size: var(--name-size);
   --cap: 0.694em;
   --lx: 1.36em;
@@ -217,7 +226,7 @@ main:focus {
 
 @media (max-width: 767px) {
   .hero-track {
-    height: 150svh;
+    height: calc(100lvh + 50svh);
   }
   .hero-copy {
     display: block;
@@ -231,7 +240,7 @@ main:focus {
     margin-top: 1.25rem;
   }
   .name {
-    top: 75.5%;
+    top: 75.5svh;
   }
 }
 
@@ -262,13 +271,14 @@ main:focus {
     height: 2.75rem;
   }
   .name {
-    top: 82%;
+    top: 82svh;
   }
 }
 
 /* Reduced motion: the ball stays in the name and the page scrolls normally. */
 @media (prefers-reduced-motion: reduce) {
-  .hero-track {
+  .hero-track,
+  .hero-stage {
     height: 100svh;
   }
 }
@@ -495,17 +505,18 @@ main:focus {
 
 .header-nav {
   display: none;
-  gap: 2.5rem;
+  gap: 2rem;
+  margin-right: -0.25rem;
 }
 
 .header-link {
-  padding-block: 0.625rem;
-  background: linear-gradient(currentColor, currentColor) 0 calc(100% - 0.25rem) / 0 2px no-repeat;
+  padding: 0.625rem 0.25rem;
+  background: linear-gradient(currentColor, currentColor) 0.25rem calc(100% - 0.25rem) / 0 2px no-repeat;
   transition: background-size var(--quick);
 }
 
 .header-link[aria-current] {
-  background-size: 100% 2px;
+  background-size: calc(100% - 0.5rem) 2px;
 }
 
 .header-phone {
@@ -525,7 +536,7 @@ main:focus {
 
 @media (hover: hover) {
   .header-link:hover {
-    background-size: 100% 2px;
+    background-size: calc(100% - 0.5rem) 2px;
   }
 }
 
@@ -680,9 +691,22 @@ html:has(.menu[open]) {
   transition: opacity var(--quick);
 }
 
-.over a:hover .over-name,
 .over a:focus-visible .over-name {
   opacity: 1;
+}
+
+@media (hover: hover) {
+  .over a:hover .over-name {
+    opacity: 1;
+  }
+}
+
+/* Tablets: room for a finger on every dot. */
+@media (pointer: coarse) {
+  .over a {
+    width: max(var(--gutter), 2.75rem);
+    height: 2.75rem;
+  }
 }
 
 /* ---------- Footer ---------- */

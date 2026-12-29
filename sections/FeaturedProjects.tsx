@@ -16,7 +16,7 @@ export function FeaturedProjects() {
   const { rks, vybe } = projects;
   return (
     <Section id="work" className="step-2">
-      <BallStop className="top-0 left-[58%] w-14 max-md:left-auto max-md:right-1 max-md:w-4" />
+      <BallStop className="top-0 left-[58%] w-14 max-md:-top-6 max-md:w-12" />
 
       <article aria-labelledby="rks-title" className="rks" data-lit>
         {/* On large screens the picture is held while the ball goes round it (motion/ring.ts). */}
@@ -35,7 +35,7 @@ export function FeaturedProjects() {
               <GoldRing layer="front" {...wideRing} className="ring-wide max-md:hidden" />
               <GoldRing layer="front" {...phoneRing} className="md:hidden" />
               {/* The right-hand end of the ring, where the picture is not held in place. */}
-              <BallStop at={0.5} className="unheld top-[27%] left-[108%] w-14 max-md:top-[25%] max-md:left-auto max-md:right-[-1rem] max-md:w-4" />
+              <BallStop at={0.5} className="unheld top-[27%] left-[108%] w-14 max-md:top-[calc(28.5%-1rem)] max-md:left-[calc(116.5%-1rem)] max-md:w-8" />
             </div>
           </div>
         </div>
@@ -66,10 +66,14 @@ export function FeaturedProjects() {
             </div>
           ))}
         </dl>
+        {/* Down the margin beside the rules, where there is no room between them. */}
+        <BallStop className="right-[calc(var(--gutter)*-0.5-0.75rem)] bottom-36 w-6 max-md:hidden lg:hidden" />
+        <BallStop className="bottom-0 right-[calc(var(--gutter)*-0.5-0.5rem)] w-4 lg:hidden" />
       </article>
 
       <article aria-labelledby="vybe-title" className="vybe">
-        <BallStop at={0.5} className="-top-24 left-[30%] w-10 max-lg:left-[88%] max-md:-top-12 max-md:left-auto max-md:right-[-1rem] max-md:w-4" />
+        <BallStop at={0.5} className="-top-24 left-[30%] w-10 max-lg:left-[88%] max-md:-top-24 max-md:left-[56%] max-md:w-12" />
+        <BallStop className="top-28 right-[calc(var(--gutter)*-0.5-0.5rem)] w-4 md:hidden" />
         <div>
           <Morph name="vybe-title">
             <h3 id="vybe-title" className="project-title project-title-big">
@@ -92,6 +96,7 @@ export function FeaturedProjects() {
         <ChatPreview>
           <BallStop at={0.55} className="-top-5 right-[-1rem] w-4 md:right-[-4rem] md:w-8 lg:hidden" />
           <BallStop at={0.52} className="top-[42%] left-1/2 ml-[-1.25rem] w-10 max-md:ml-[-0.75rem] max-md:w-6" />
+          <BallStop className="bottom-[-4.5rem] right-[calc(var(--gutter)*-0.5-0.5rem)] w-4 md:hidden" />
           {/* Clear of the caption before it turns towards the next section. */}
           <BallStop className="bottom-[-9rem] left-1/2 ml-[-1.25rem] w-10 max-lg:hidden" />
         </ChatPreview>

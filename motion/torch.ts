@@ -1,5 +1,5 @@
 import gsap from "gsap";
-import { chase, clamp, ease } from "./math";
+import { chase, clamp, ease, mix } from "./math";
 
 type Elements = { field: HTMLElement; slot: HTMLElement; ball: HTMLElement };
 
@@ -10,11 +10,10 @@ export type Torch = {
   stop(): void;
 };
 
-/** Places the ball can hide, as shares of the field, clear of the text. */
-const SPOTS = {
-  wide: [[0.86, 0.3], [0.66, 0.5], [0.9, 0.52]],
-  phone: [[0.8, 0.64], [0.24, 0.7], [0.58, 0.76]],
-} as const;
+/** Places the ball can hide on wide screens, as shares of the field, clear of the text. */
+const WIDE = [[0.86, 0.3], [0.66, 0.5], [0.9, 0.52]] as const;
+/** On phones: across the screen, and up from the name towards the text. */
+const PHONE = [[0.8, 0.5], [0.24, 0], [0.58, 1]] as const;
 
 /** The torch follows the pointer, and wanders by itself until there is one. */
 export function startTorch({ field, slot, ball }: Elements): Torch {
@@ -23,10 +22,7 @@ export function startTorch({ field, slot, ball }: Elements): Torch {
   }
   const listeners = new AbortController();
   const options = { signal: listeners.signal, passive: true };
-  const spots = field.clientWidth < 768 ? SPOTS.phone : SPOTS.wide;
-  const [left, top] = spots[Math.floor(Math.random() * spots.length)];
-  ball.style.left = `${left * 100}%`;
-  ball.style.top = `${top * 100}%`;
+  const spot = Math.floor(Math.random() * WIDE.length);
 
   const word = field.querySelector<HTMLElement>(".name-word")!;
   let width = 1;
@@ -38,9 +34,25 @@ export function startTorch({ field, slot, ball }: Elements): Torch {
   const hand = { x: 0, y: 0, until: 0 };
   const found = { amount: 0 };
 
+  /** Run again when the phone is turned, because the layout changes with it. */
+  function hide(box: DOMRect, letters: DOMRect) {
+    let [left, top]: readonly [number, number] = WIDE[spot];
+    if (box.width < 768) {
+      const text = field.parentElement!.querySelector(".button")!.getBoundingClientRect();
+      const room = ball.offsetHeight / 2 + 16;
+      const low = letters.top - box.top - room;
+      const high = Math.min(text.bottom - box.top + room, low);
+      left = PHONE[spot][0];
+      top = mix(low, high, PHONE[spot][1]) / box.height;
+    }
+    ball.style.left = `${left * 100}%`;
+    ball.style.top = `${top * 100}%`;
+  }
+
   function measure() {
     const box = field.getBoundingClientRect();
     const letters = word.getBoundingClientRect();
+    hide(box, letters);
     width = box.width;
     height = box.height;
     name = { x: letters.left - box.left, y: letters.top - box.top };

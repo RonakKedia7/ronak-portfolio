@@ -60,10 +60,14 @@
   border-radius: 50%;
 }
 
-/* Phones: between the text and the name. */
+/* Phones: the ball gets its own space between the text and the name. */
 @media (max-width: 767px) {
+  .lost-text {
+    padding-bottom: calc(20vw * 0.72 + 8.5rem);
+  }
   .lost-ball {
-    top: 68%;
+    left: 80%;
+    top: calc(100% - 20vw * 0.72 - 5.25rem);
   }
 }
 
@@ -94,5 +98,21 @@
   }
   .lost-ball:focus-visible {
     opacity: 1;
+  }
+}
+
+/* A phone on its side: the way home stays on the first screen. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .lost-text {
+    padding-top: 5rem;
+  }
+  .lost-text .label {
+    margin-bottom: 0.5rem;
+  }
+  .lost-text .lead {
+    margin-top: 0.75rem;
+  }
+  .lost-text .button {
+    margin-top: 1.25rem;
   }
 }
