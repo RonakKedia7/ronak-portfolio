@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, Martian_Mono } from "next/font/google";
 import { site } from "@/content/site";
-import { launched, siteUrl } from "@/lib/deployment";
+import { siteUrl } from "@/lib/deployment";
 import "./globals.css";
 
 const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo" });
@@ -22,7 +22,6 @@ export const metadata: Metadata = {
   },
   twitter: { card: "summary_large_image" },
   formatDetection: { telephone: false },
-  ...(launched ? {} : { robots: { index: false, follow: false } }),
 };
 
 export const viewport: Viewport = {
