@@ -1,12 +1,61 @@
+import type { ReactNode } from "react";
+import { BallStop } from "@/components/BallStop";
 import { Section } from "@/components/Section";
+import { achievements, education, roles, skills } from "@/content/experience";
+
+/** One bounce of the ball lands on the line above each group. */
+function Group({ title, hop, first, children }: { title: string; hop: number; first?: boolean; children: ReactNode }) {
+  return (
+    <div className="group-row" data-lit>
+      {first && <BallStop className="-top-32 left-[55%] w-12 max-md:left-auto max-md:right-[-1rem] max-md:w-4" />}
+      <BallStop at={0.58} hop={hop} className="bottom-full left-[25%] w-12 max-md:left-auto max-md:right-[-1rem] max-md:w-4" />
+      <h3 className="group-title">{title}</h3>
+      {children}
+    </div>
+  );
+}
 
 export function Experience() {
   return (
     <Section id="experience" className="step-4">
-      <p className="lead">
-        Sole developer of RKS Jewellers since May 2026. Developer at WEBWIZ.NITR
-        and DSC NIT Rourkela since February 2026.
-      </p>
+      <Group title="Experience" hop={150} first>
+        <ul className="entries">
+          {[...roles, education].map(({ title, place, dates, text }) => (
+            <li key={place + title}>
+              <div>
+                <h4>{place}</h4>
+                <p className="label">{dates}</p>
+              </div>
+              <div>
+                <p className="font-semibold">{title}</p>
+                <p className="text-haze">{text}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </Group>
+      <Group title="Achievements" hop={120}>
+        <ul className="figures">
+          {achievements.map(({ figure, text }) => (
+            <li key={figure}>
+              <p className="figure">{figure}</p>
+              <p>{text}</p>
+            </li>
+          ))}
+        </ul>
+      </Group>
+      <Group title="Skills" hop={90}>
+        <dl className="skills">
+          {skills.map(({ group, items }) => (
+            <div key={group}>
+              <dt>{group}</dt>
+              <dd>{items}</dd>
+            </div>
+          ))}
+        </dl>
+      </Group>
+      {/* Clear of the text before it crosses into the last section. */}
+      <BallStop className="bottom-[clamp(2.5rem,6vw,6rem)] left-[29%] w-12 max-md:left-auto max-md:right-1 max-md:w-4" />
     </Section>
   );
 }

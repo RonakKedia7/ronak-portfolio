@@ -58,9 +58,9 @@ export function Header({ home = false }: { home?: boolean }) {
         </nav>
 
         <div className="header-phone">
-          <a href={site.resume} className="px-2 py-3">
+          <SmartLink href={site.resume} className="px-2 py-3">
             Resume
-          </a>
+          </SmartLink>
           <button type="button" aria-haspopup="dialog" aria-label="Open menu" className="icon-button" onClick={() => menu.current?.showModal()}>
             <MenuIcon open={false} />
           </button>

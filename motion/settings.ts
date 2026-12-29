@@ -22,6 +22,16 @@ export const drive = {
 /** Letter width axis: at rest, and at the moment of impact. */
 export const letterWidth = { rest: 125, impact: 98 } as const;
 
+/** The ball after the shot, travelling down the page. */
+export const travel = {
+  /** How quickly it catches up with the scroll position. Higher is tighter. */
+  follow: 7,
+  /** The furthest it may fall behind, as a share of the screen height. */
+  leash: 0.55,
+  /** Landing in the footer: letters give, then spring back. */
+  landing: 0.9,
+} as const;
+
 export const pointer = { turn: 0.75, follow: 6 } as const;
 
 /** Trail length in seconds for each quality level, best first. */

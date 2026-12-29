@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@import "./styles/sections.css";
+@import "./styles/case-study.css";
 
 @theme {
   --color-night: #0a0b10;
@@ -11,6 +13,7 @@
   --color-floodlight: #f3f4ee;
   --color-haze: #9295a3;
   --color-ball: #ff3e78;
+  --color-gold: #d9a441;
   --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-martian-mono), ui-monospace, monospace;
 }
@@ -690,6 +693,15 @@ html:has(.menu[open]) {
   font-size: 20vw;
   --cap: 0.694em;
   --wdth: 125;
+}
+
+/* The gap waits for the travelling ball; without it, the drawn ball is already home. */
+.name-final .ball-slot::before {
+  border-color: var(--color-night);
+}
+
+.name-final [data-waiting] .flat-ball {
+  visibility: hidden;
 }
 
 .name-final .name-word {

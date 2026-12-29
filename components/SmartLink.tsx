@@ -2,10 +2,25 @@ import Link from "next/link";
 import type { ComponentProps } from "react";
 
 /**
- * Pages go through the router. Places on the same page, files and outside
- * addresses are ordinary links: the router ignores a second click on "#contact".
+ * One link for every case:
+ * - pages of this site go through the router, in the same tab;
+ * - places on the current page are ordinary links, because the router ignores
+ *   a second click on "#contact";
+ * - files and other sites open in a new tab, so this site stays open.
  */
-export function SmartLink({ href, ...rest }: ComponentProps<"a"> & { href: string }) {
-  const isPage = href === "/" || href.startsWith("/#") || href.startsWith("/work/");
-  return isPage ? <Link href={href} {...rest} /> : <a href={href} {...rest} />;
+export function SmartLink({ href, children, ...rest }: ComponentProps<"a"> & { href: string }) {
+  if (href === "/" || href.startsWith("/#") || href.startsWith("/work/")) {
+    return (
+      <Link href={href} {...rest}>
+        {children}
+      </Link>
+    );
+  }
+  const leaves = !rest.download && (href.startsWith("http") || href.endsWith(".pdf"));
+  return (
+    <a href={href} {...(leaves && { target: "_blank", rel: "noopener noreferrer" })} {...rest}>
+      {children}
+      {leaves && <span className="sr-only"> (opens in a new tab)</span>}
+    </a>
+  );
 }

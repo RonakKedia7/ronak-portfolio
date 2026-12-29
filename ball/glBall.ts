@@ -103,11 +103,12 @@ export function createGlBall(host: HTMLElement, onLost: () => void): BallRendere
   const compiled: Program[] = [];
 
   const view = { value: [1, 1] };
+  const pinkFrom = { value: 1e6 };
   const program = (vertex: string, fragment: string, uniforms: Record<string, { value: unknown }>) => {
     const made = new Program(gl, {
       vertex,
       fragment,
-      uniforms: { uView: view, ...uniforms },
+      uniforms: { uView: view, uPinkFrom: pinkFrom, ...uniforms },
       transparent: true,
       depthTest: false,
       depthWrite: false,
@@ -225,10 +226,11 @@ export function createGlBall(host: HTMLElement, onLost: () => void): BallRendere
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
 
+    pinkFrom.value = f.pinkFrom;
     const top = f.stageTop;
     const { x, r } = f.ball;
-    const y = f.ball.y + top;
-    const seen = x > -r * 3 && x < f.width + r * 3 && y > -r * 3 && y < f.height + r * 3;
+    const y = f.ball.y + f.ballTop;
+    const seen = x > -r * 3 && x < width + r * 3 && y > -r * 3 && y < height + r * 3;
 
     drawGlow(x, f.floor.y + top, f.floor.radius, f.floor.radius * 0.33, f.floor.strength);
     if (seen) drawGlow(x, y, r * 3.2, r * 3.2, 0.62 * f.glow);
@@ -241,7 +243,7 @@ export function createGlBall(host: HTMLElement, onLost: () => void): BallRendere
       swing.draw();
     }
 
-    drawTrail(f.trail, f.time, f.trailSeconds, top);
+    drawTrail(f.trail, f.time, f.trailSeconds, f.ballTop);
 
     if (f.dust > 0 && f.dust < 1) {
       const u = dust.program.uniforms;
@@ -266,9 +268,9 @@ export function createGlBall(host: HTMLElement, onLost: () => void): BallRendere
 
   return {
     kind: "gl",
-    resize(w: number, h: number, contact: Point) {
+    resize(w: number, h: number, contact: Point, tallest: number) {
       width = w;
-      height = h;
+      height = tallest;
       applySize();
       swing?.geometry.remove();
       const shape = swingGeometry(contact, w, h);
@@ -290,7 +292,7 @@ export function createGlBall(host: HTMLElement, onLost: () => void): BallRendere
       const middle = { x: width / 2, y: height / 2 };
       const still = { ...middle, r: 40, time: 0 };
       draw({
-        width, height, stageTop: 0, time: 0,
+        width, height, stageTop: 0, ballTop: 0, pinkFrom: middle.y, time: 0,
         ball: still, turn: new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1]), spin: 0, press: 0, glow: 1,
         floor: { y: middle.y, radius: 40, strength: 1 },
         trail: [still, { ...still, x: middle.x + 9 }], trailSeconds: 1,

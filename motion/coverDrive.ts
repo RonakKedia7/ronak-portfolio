@@ -2,8 +2,9 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { createFlatBall } from "@/ball/flatBall";
 import type { BallFrame, BallRenderer, Point, TrailPoint } from "@/ball/types";
+import { createJourney, lightEverything, type Journey } from "./journey";
 import { createQuality } from "./quality";
-import { drive, letterWidth, pointer, trailSeconds } from "./settings";
+import { drive, letterWidth, pointer, trailSeconds, travel } from "./settings";
 import { createStats } from "./stats";
 import { ballTurn } from "./turn";
 
@@ -22,6 +23,16 @@ type Elements = {
 const clamp = (value: number, low = 0, high = 1) => Math.min(Math.max(value, low), high);
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const ease = (t: number) => t * t * (3 - 2 * t);
+/** Screen height with a phone browser's toolbars hidden. */
+function fullScreenHeight() {
+  const probe = document.createElement("div");
+  probe.style.cssText = "position:fixed;top:0;width:0;height:100lvh;visibility:hidden";
+  document.body.append(probe);
+  const { offsetHeight } = probe;
+  probe.remove();
+  return offsetHeight || window.innerHeight;
+}
+
 /** Frame-rate independent smoothing. */
 const chase = (from: number, to: number, speed: number, dt: number) => mix(to, from, Math.exp(-speed * dt));
 
@@ -32,8 +43,9 @@ function curve(a: Point, b: Point, c: Point, d: Point, t: number): Point {
 }
 
 /**
- * Ball 0.1. Scrolling lifts the ball out of the name; past a set point the
- * strike plays by itself. Scrolling back up rewinds it into the name.
+ * The ball's whole story. Scrolling lifts it out of the name; past a set point
+ * the strike plays by itself. It then travels down the page with the scroll and
+ * lands in the O of the footer. Scrolling back up does it all in reverse.
  */
 export function createCoverDrive(el: Elements): () => void {
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -75,6 +87,14 @@ function start(el: Elements, calm: boolean): () => void {
   let pitch = 0;
   let aim = { yaw: 0, pitch: 0 };
   let trail: TrailPoint[] = [];
+  let tallest = 1;
+  // After the strike: where the ball is along its route, in scroll pixels.
+  let journey: Journey | null = null;
+  let travelled = 0;
+  let travelling = false;
+  let landed = false;
+  const footerName = document.querySelector<HTMLElement>(".name-final");
+  const footerSlot = footerName?.querySelector<HTMLElement>(".ball-slot");
   const press = { amount: 0 };
   const hit = { drop: 0, swing: 0, fade: 0, flash: 0, fly: 0, dust: 0, squeeze: 0, wash: 0 };
 
@@ -107,13 +127,39 @@ function start(el: Elements, calm: boolean): () => void {
     text = { left: letters.left - frame.left, top: letters.top - frame.top, width: letters.width };
     contact = { x: width * 0.54, y: height * 0.725 };
     trail = [];
-    renderer.resize(width, height, contact);
+    tallest = calm ? height : fullScreenHeight();
+    renderer.resize(width, height, contact, tallest);
+    planJourney();
   }
+
+  /** The travelling ball needs the full-page canvas, so the drawn ball stays home. */
+  function planJourney() {
+    const small = smallRadius();
+    const scroll = track.offsetTop + (track.offsetHeight - height) * drive.approachScroll;
+    journey =
+      calm || renderer.kind === "flat"
+        ? null
+        : createJourney(
+            { scroll, x: width + small * 8, y: scroll + contact.y + height * 0.13, r: small },
+            { height, tallest },
+          );
+    if (journey) {
+      if (footerSlot) footerSlot.dataset.waiting = "";
+      journey.light(travelling ? travelled : -Infinity);
+    } else {
+      travelling = false;
+      if (footerSlot) delete footerSlot.dataset.waiting;
+      footerSlot?.style.removeProperty("--gap");
+      lightEverything();
+    }
+  }
+
+  const smallRadius = () => Math.max(home.r * 0.47, Math.min(width, height) * 0.045);
 
   // ---- One picture ----
   const turn = new Float32Array(9);
   const frame: BallFrame = {
-    width: 1, height: 1, stageTop: 0, time: 0,
+    width: 1, height: 1, stageTop: 0, ballTop: 0, pinkFrom: 1e6, time: 0,
     ball: { x: 0, y: 0, r: 1 }, turn, spin: 0, press: 0, glow: 1,
     floor: { y: 0, radius: 1, strength: 0 },
     trail, trailSeconds: trailSeconds[0], contact,
@@ -121,8 +167,9 @@ function start(el: Elements, calm: boolean): () => void {
   };
   let shownWidth = -1;
 
+  /** The ball during the opening shot, in stage pixels. */
   function place(): Point & { r: number } {
-    const small = Math.max(home.r * 0.47, Math.min(width, height) * 0.045);
+    const small = smallRadius();
     const above = { x: contact.x - width * 0.035, y: contact.y - height * 0.17 };
     if (hit.fly > 0) {
       const exit = { x: width + small * 8, y: contact.y + height * 0.13 };
@@ -146,7 +193,8 @@ function start(el: Elements, calm: boolean): () => void {
   function draw(screenTop: number, time: number) {
     const stageTop = calm ? 0 : screenTop;
     const rewinding = strike.reversed();
-    const ball = place();
+    const shot = place();
+    const ball = journey && travelling ? journey.place(travelled) : shot;
     const away = hit.drop > 0 || approach > 0.002;
 
     const seconds = trailSeconds[quality.state.level] ?? trailSeconds[2];
@@ -154,14 +202,17 @@ function start(el: Elements, calm: boolean): () => void {
     if (away && (!last || Math.hypot(ball.x - last.x, ball.y - last.y) > 0.5)) trail.push({ ...ball, time });
     while (trail.length && time - trail[0].time > seconds) trail.shift();
 
-    const spin = Math.PI * (2.6 * approach + 0.5 * hit.drop + 5 * hit.fly);
+    const spin =
+      journey && travelling ? journey.roll(travelled) : Math.PI * (2.6 * approach + 0.5 * hit.drop + 5 * hit.fly);
     const settle = 1 - approach;
     ballTurn(turn, yaw * settle, pitch * settle, spin);
 
     const glow = 1 - 0.5 * press.amount;
-    const lift = clamp((home.y - ball.y) / (height * 0.3));
+    const lift = clamp((home.y - shot.y) / (height * 0.3));
     Object.assign(frame, {
       width, height, stageTop, time, ball, spin, glow, contact, trail,
+      ballTop: travelling ? -window.scrollY : stageTop,
+      pinkFrom: travelling && journey ? journey.pinkFrom - window.scrollY : 1e6,
       press: press.amount,
       trailSeconds: seconds,
       floor: {
@@ -178,7 +229,7 @@ function start(el: Elements, calm: boolean): () => void {
 
     // The page is lit from the same place as the ball.
     const flash = frame.flash;
-    const lamp = { x: mix(ball.x, contact.x, flash), y: mix(ball.y, contact.y, flash) };
+    const lamp = { x: mix(shot.x, contact.x, flash), y: mix(shot.y, contact.y, flash) };
     // Light spreads as the ball climbs, so the name stays readable on tall screens.
     const climb = Math.abs(lamp.y - text.top) * 0.85 * approach * (1 - hit.fly);
     const reach = text.width * 0.69 * (mix(1, 0.6, approach) * glow + 0.75 * flash - 0.2 * hit.fly) + climb;
@@ -205,15 +256,12 @@ function start(el: Elements, calm: boolean): () => void {
     const dt = Math.min(delta / 1000, 0.05);
     const box = stage.getBoundingClientRect();
 
-    if (box.bottom <= 0) {
-      // The hero has left the screen: finish quietly instead of playing unseen.
+    // The hero has left the screen: finish the shot instead of playing it unseen.
+    if (box.bottom <= 0 && (target >= 1 ? strike.progress() < 1 : approach !== target || strike.progress() > 0)) {
       approach = target;
       struck = target >= 1;
       strike.pause().progress(struck ? 1 : 0);
       trail = [];
-      draw(box.top, time);
-      rest();
-      return;
     }
 
     // While the strike has any progress, it owns the ball.
@@ -230,6 +278,8 @@ function start(el: Elements, calm: boolean): () => void {
       strike.timeScale(drive.rewind).reverse();
     }
 
+    follow(dt);
+
     yaw = chase(yaw, aim.yaw, pointer.follow, dt);
     pitch = chase(pitch, aim.pitch, pointer.follow, dt);
 
@@ -240,10 +290,48 @@ function start(el: Elements, calm: boolean): () => void {
     const still =
       !strike.isActive() &&
       (strike.progress() > 0 || approach === target) &&
+      (!travelling || travelled === window.scrollY) &&
       trail.length === 0 &&
       !gsap.isTweening(press) &&
       Math.abs(yaw - aim.yaw) + Math.abs(pitch - aim.pitch) < 0.002;
     if (still) rest();
+  }
+
+  /** Moves the ball along its route once the shot has carried it off screen. */
+  function follow(dt: number) {
+    const now = journey !== null && struck && hit.fly >= 1;
+    if (now !== travelling) {
+      travelling = now;
+      travelled = journey?.start ?? 0;
+      trail = [];
+    }
+    if (!journey) return;
+    if (travelling) {
+      const scroll = window.scrollY;
+      const leash = height * travel.leash;
+      travelled = clamp(travelled, scroll - leash, scroll + leash);
+      travelled = chase(travelled, scroll, travel.follow, dt);
+      if (Math.abs(travelled - scroll) < 0.4) travelled = scroll;
+    }
+    journey.light(travelling ? travelled : -Infinity);
+
+    const gap = travelling ? clamp((journey.end - travelled) / 90) : 1;
+    footerSlot?.style.setProperty("--gap", (0.6 * gap).toFixed(3));
+    const home = travelling && travelled >= journey.end - 1;
+    if (home !== landed) {
+      landed = home;
+      if (landed) land();
+    }
+  }
+
+  function land() {
+    gsap.fromTo(press, { amount: 0.8 }, { amount: 0, duration: travel.landing, ease: "elastic.out(1, 0.4)", overwrite: true });
+    if (!footerName) return;
+    gsap.fromTo(
+      footerName,
+      { "--wdth": 108 },
+      { "--wdth": letterWidth.rest, duration: travel.landing, ease: "elastic.out(1, 0.45)", overwrite: true },
+    );
   }
 
   function wake() {
@@ -263,11 +351,11 @@ function start(el: Elements, calm: boolean): () => void {
     trigger: track,
     start: "top top",
     end: "bottom bottom",
-    onUpdate: (self) => follow(self.progress),
-    onRefresh: (self) => follow(self.progress),
+    onUpdate: (self) => aimFor(self.progress),
+    onRefresh: (self) => aimFor(self.progress),
   });
 
-  function follow(progress: number) {
+  function aimFor(progress: number) {
     target = calm ? 0 : clamp(progress / drive.approachScroll);
     wake();
   }
@@ -280,6 +368,9 @@ function start(el: Elements, calm: boolean): () => void {
     draw(stage.getBoundingClientRect().top, gsap.ticker.time);
     wake();
   }
+
+  // Below the hero, only the page's own scrolling moves the ball.
+  if (!calm) window.addEventListener("scroll", () => journey && target >= 1 && wake(), listen);
 
   window.addEventListener(
     "pointermove",
@@ -323,6 +414,8 @@ function start(el: Elements, calm: boolean): () => void {
 
   const resized = new ResizeObserver(remeasure);
   resized.observe(stage);
+  // The route depends on the length of the page.
+  resized.observe(document.body);
   document.fonts.ready.then(() => alive && remeasure());
 
   // ---- The 3D ball arrives after the page is usable ----
@@ -330,8 +423,9 @@ function start(el: Elements, calm: boolean): () => void {
     if (renderer.kind === "flat") return;
     renderer.destroy();
     renderer = createFlatBall(slot);
-    renderer.resize(width, height, contact);
+    renderer.resize(width, height, contact, tallest);
     stage.dataset.ball = "flat";
+    planJourney();
     wake();
   }
 
@@ -342,7 +436,8 @@ function start(el: Elements, calm: boolean): () => void {
       const made = createGlBall(calm ? stage : document.body, useFlatBall);
       renderer.destroy();
       renderer = made;
-      renderer.resize(width, height, contact);
+      renderer.resize(width, height, contact, tallest);
+      planJourney();
       renderer.warm();
       draw(stage.getBoundingClientRect().top, gsap.ticker.time);
       stage.dataset.ball = "gl";
@@ -366,5 +461,7 @@ function start(el: Elements, calm: boolean): () => void {
     renderer.destroy();
     stats?.remove();
     delete stage.dataset.ball;
+    if (footerName) gsap.killTweensOf(footerName);
+    if (footerSlot) delete footerSlot.dataset.waiting;
   };
 }

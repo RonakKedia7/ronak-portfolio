@@ -1,12 +1,16 @@
 export type Point = { x: number; y: number };
 export type TrailPoint = Point & { r: number; time: number };
 
-/** One picture of the scene. Positions are pixels inside the hero stage. */
+/** One picture of the scene. The shot's effects use pixels inside the hero stage. */
 export type BallFrame = {
   width: number;
   height: number;
   /** Where the stage currently sits on screen. */
   stageTop: number;
+  /** The same for the ball and its trail, which later travel down the page. */
+  ballTop: number;
+  /** Screen height below which the ball is white, because the page there is pink. */
+  pinkFrom: number;
   time: number;
   ball: Point & { r: number };
   /** Row-major rotation from ball space to view space. */
@@ -31,7 +35,8 @@ export type BallFrame = {
 
 export interface BallRenderer {
   readonly kind: "gl" | "flat";
-  resize(width: number, height: number, contact: Point): void;
+  /** `tallest` is the full screen height, which on phones exceeds the stage. */
+  resize(width: number, height: number, contact: Point, tallest: number): void;
   draw(frame: BallFrame): void;
   /** Draws every effect once, unseen, so the first strike does not stutter. */
   warm(): void;

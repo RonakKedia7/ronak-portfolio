@@ -1,0 +1,13 @@
+type Props = {
+  /** Position and size, as classes. The box is the ball: its width is the ball's width. */
+  className: string;
+  /** How far down the screen the ball is when it gets here, from 0 to 1. */
+  at?: number;
+  /** Height in pixels of the hop from here to the next stop. */
+  hop?: number;
+};
+
+/** An unseen mark in the layout that the travelling ball passes through. */
+export function BallStop({ className, at = 0.55, hop }: Props) {
+  return <span aria-hidden="true" data-stop={at} data-hop={hop} className={`ball-stop ${className}`} />;
+}

@@ -1,0 +1,575 @@
+/* Section contents sit above the ball's canvas and section backgrounds below it,
+   so the ball passes behind words and pictures and never covers them. */
+.section > * {
+  position: relative;
+  z-index: 11;
+}
+
+.section > .ball-stop {
+  position: absolute;
+  z-index: auto;
+}
+
+.section {
+  position: relative;
+}
+
+.ball-stop {
+  position: absolute;
+  aspect-ratio: 1;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 2.25rem;
+}
+
+.caption {
+  margin-top: 1rem;
+  font-size: 0.9375rem;
+  color: var(--color-haze);
+}
+
+/* ---------- About ---------- */
+.about-more {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 24rem));
+  gap: 2rem 4rem;
+  margin-top: clamp(3rem, 6vw, 5rem);
+  font-size: 1.125rem;
+}
+
+/* ---------- Projects ---------- */
+.project-title {
+  font-size: clamp(2.5rem, 5.4vw, 5.5rem);
+  line-height: 1;
+  font-weight: 800;
+  font-stretch: 118%;
+  letter-spacing: -0.02em;
+}
+
+.project-title-big {
+  font-size: clamp(4rem, 9.2vw, 9rem);
+}
+
+.project-story {
+  max-width: 32em;
+  font-size: clamp(1.0625rem, 1.45vw, 1.35rem);
+  line-height: 1.5;
+}
+
+.rks {
+  margin-top: clamp(3.5rem, 7vw, 7rem);
+}
+
+.rks-stage {
+  position: relative;
+  width: 74%;
+  margin-left: 5%;
+}
+
+.rks-wide {
+  position: relative;
+  width: 100%;
+  height: auto;
+}
+
+.rks-phone {
+  position: absolute;
+  left: 89.4%;
+  top: 44.5%;
+  z-index: 1;
+  width: 24.6%;
+  height: auto;
+  border-radius: 1.4rem;
+  outline: 6px solid var(--color-night);
+}
+
+.gold-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* The ring closes when the ball reaches it. */
+.gold-ring path {
+  stroke-dasharray: 1;
+  transition: stroke-dashoffset 1.1s cubic-bezier(0.45, 0, 0.2, 1);
+}
+
+[data-lit="false"] .gold-ring path {
+  stroke-dashoffset: 1;
+}
+
+.project-text {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem 4rem;
+  align-items: start;
+  margin-top: clamp(5rem, 11vw, 10rem);
+}
+
+.rules {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2rem 3rem;
+  margin-top: 4.5rem;
+  padding-top: 1.75rem;
+}
+
+.rules::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: var(--color-gold);
+  transform-origin: left;
+  transition: scale 1.2s cubic-bezier(0.45, 0, 0.2, 1) 0.4s;
+}
+
+[data-lit="false"] .rules::before {
+  scale: 0 1;
+}
+
+.rules dt {
+  font-size: 1.4rem;
+  font-weight: 700;
+  font-stretch: 108%;
+  line-height: 1.2;
+}
+
+.rules dd {
+  margin-top: 0.5rem;
+  color: var(--color-haze);
+}
+
+.vybe {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 3rem clamp(3rem, 8vw, 8rem);
+  align-items: center;
+  margin-top: clamp(9rem, 16vw, 15rem);
+}
+
+/* ---------- Drawn chat ---------- */
+.chats {
+  position: relative;
+  width: 100%;
+  max-width: 42rem;
+}
+
+.chats-pair {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(1.5rem, 4vw, 3.75rem);
+}
+
+.chat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.625rem;
+  padding: 1.25rem;
+  border: 1px solid #2a2d39;
+  border-radius: 1.6rem;
+  background: var(--color-stand);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.chat-lower {
+  margin-block: 5.5rem -5.5rem;
+}
+
+.chats:has(.chat-lower) .caption {
+  margin-top: 1.25rem;
+  max-width: 45%;
+}
+
+.chat-title {
+  width: 100%;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid #2a2d39;
+  font-weight: 600;
+}
+
+.chat-message {
+  max-width: 88%;
+  padding: 0.55rem 0.8rem;
+  border-radius: 1rem;
+  background: #262a36;
+}
+
+.chat-sent {
+  align-self: flex-end;
+  background: var(--color-ball);
+  color: var(--color-night);
+}
+
+/* The newest message lands on the other screen as the ball passes between them. */
+.chat-last {
+  transition:
+    opacity 0.4s,
+    translate 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+[data-lit="false"] .chat-last {
+  opacity: 0;
+  translate: 0 0.75rem;
+}
+
+/* ---------- More work ---------- */
+.panels {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 1.5rem;
+  margin-top: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: clamp(1.5rem, 2.8vw, 2.5rem);
+  background: var(--color-stand);
+}
+
+.panel p {
+  max-width: 34rem;
+}
+
+.panel-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  font-size: clamp(2rem, 3.4vw, 3rem);
+  line-height: 1.1;
+  font-weight: 800;
+  font-stretch: 118%;
+  letter-spacing: -0.02em;
+}
+
+.tag {
+  padding: 0.3rem 0.9rem;
+  border: 1px solid var(--color-haze);
+  border-radius: 2rem;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  font-weight: 400;
+  font-stretch: 100%;
+  letter-spacing: 0;
+}
+
+.panel-echo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 13rem);
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.panel-echo > div {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  align-self: start;
+}
+
+.echo-screen {
+  width: 100%;
+  height: auto;
+  border-radius: 1.25rem;
+}
+
+.score {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-top: auto;
+  padding-top: 1.5rem;
+}
+
+.score-total {
+  font-size: clamp(3rem, 5vw, 4.5rem);
+  line-height: 1;
+  font-weight: 800;
+  font-stretch: 112%;
+  letter-spacing: -0.02em;
+}
+
+.score-board .label {
+  margin-top: 0.6rem;
+}
+
+.score-keys {
+  display: grid;
+  grid-template-columns: repeat(4, clamp(2.75rem, 3.9vw, 3.5rem));
+  gap: 0.5rem;
+  margin-top: 1.4rem;
+}
+
+.score-keys span {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 0.6rem;
+  background: #262a36;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.score-keys .score-key-on {
+  background: var(--color-ball);
+  color: var(--color-night);
+}
+
+.score-map {
+  flex: 0 1 19rem;
+  min-width: 0;
+}
+
+.ground {
+  height: clamp(4rem, 8vw, 7rem);
+  margin-inline: calc(var(--gutter) * -1);
+  border-bottom: 2px solid #2a2d39;
+}
+
+/* ---------- Skills and experience ---------- */
+.group-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: 1.5rem 3rem;
+  margin-top: clamp(5rem, 9vw, 8rem);
+  padding-top: 1.75rem;
+  border-top: 2px solid #3b3f4e;
+  transition: border-color 0.5s;
+}
+
+.group-row[data-lit]:not([data-lit="false"]) {
+  border-color: var(--color-ball);
+}
+
+.group-title {
+  font-size: clamp(1.6rem, 2.4vw, 2.25rem);
+  line-height: 1.1;
+  font-weight: 750;
+  font-stretch: 112%;
+  letter-spacing: -0.01em;
+}
+
+.entries li {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 5fr);
+  gap: 0.5rem 2rem;
+}
+
+.entries li + li {
+  margin-top: 2.25rem;
+}
+
+.entries h4 {
+  font-size: 1.25rem;
+  line-height: 1.3;
+  font-weight: 700;
+}
+
+.entries .label {
+  margin-top: 0.35rem;
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem 3rem;
+}
+
+.figure {
+  margin-bottom: 0.75rem;
+  font-size: clamp(3.5rem, 6.5vw, 6rem);
+  line-height: 0.95;
+  font-weight: 850;
+  font-stretch: 122%;
+  letter-spacing: -0.03em;
+}
+
+.skills {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.75rem 3rem;
+}
+
+.skills dt {
+  font-weight: 700;
+}
+
+.skills dd {
+  color: var(--color-haze);
+}
+
+/* ---------- Contact ---------- */
+.contact {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  gap: 3rem clamp(3rem, 10vw, 11rem);
+  margin-top: 2.75rem;
+}
+
+.form {
+  display: grid;
+  gap: 1.15rem;
+}
+
+.form label {
+  display: block;
+  font-weight: 600;
+}
+
+.form input,
+.form textarea {
+  display: block;
+  width: 100%;
+  margin-top: 0.4rem;
+  padding: 0.75rem;
+  border: 2px solid var(--color-night);
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-night);
+  font-size: 1.0625rem;
+}
+
+.form textarea {
+  resize: vertical;
+  min-height: 7rem;
+}
+
+.form [aria-invalid] {
+  border-width: 4px;
+  padding: calc(0.75rem - 2px);
+}
+
+.form button {
+  cursor: pointer;
+}
+
+.form button:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.form-error {
+  margin-top: 0.4rem;
+  font-weight: 600;
+}
+
+.form-trap {
+  position: absolute;
+  left: -100vw;
+}
+
+.form-sent {
+  font-size: clamp(1.3rem, 2vw, 1.75rem);
+  line-height: 1.35;
+  font-weight: 600;
+}
+
+@media (max-width: 767px) {
+  .about-more,
+  .project-text,
+  .rules,
+  .vybe,
+  .panels,
+  .group-row,
+  .contact {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rks-stage {
+    width: 230px;
+    max-width: 66%;
+    margin: 0 auto;
+  }
+  .rks-wide {
+    display: none;
+  }
+  .rks-phone {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: 100%;
+    outline: none;
+  }
+  .actions .button {
+    flex: 1 1 auto;
+  }
+  .rules {
+    margin-top: 1.5rem;
+  }
+  .chat {
+    padding: 0.8rem;
+    border-radius: 1.2rem;
+    font-size: 0.875rem;
+  }
+  .chat-lower {
+    margin-block: 2.5rem -2.5rem;
+  }
+  .chats:has(.chat-lower) .caption {
+    margin-top: 3.5rem;
+    max-width: none;
+  }
+  .panel-echo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .echo-screen {
+    max-width: 13rem;
+    margin-inline: auto;
+  }
+  .score {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .score-map {
+    flex-basis: auto;
+    width: 13rem;
+    margin-inline: auto;
+  }
+  .entries li,
+  .skills {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .figures {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .panels,
+  .contact {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .vybe {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gold-ring path,
+  .rules::before,
+  .chat-last,
+  .group-row {
+    transition: none;
+  }
+}
