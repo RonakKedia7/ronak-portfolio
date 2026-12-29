@@ -8,7 +8,7 @@ function Group({ title, hop, first, children }: { title: string; hop: number; fi
   return (
     <div className="group-row" data-lit>
       {first && <BallStop className="-top-32 left-[55%] w-12 max-md:left-auto max-md:right-[-1rem] max-md:w-4" />}
-      <BallStop at={0.58} hop={hop} className="bottom-full left-[25%] w-12 max-md:left-auto max-md:right-[-1rem] max-md:w-4" />
+      <BallStop at={0.58} hop={hop} land className="bottom-full left-[25%] w-12 max-md:left-auto max-md:right-[-1rem] max-md:w-4" />
       <h3 className="group-title">{title}</h3>
       {children}
     </div>

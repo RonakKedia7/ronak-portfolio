@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { CaseSection, CaseStudy, Parts, Steps } from "@/components/CaseStudy";
+import { Morph } from "@/components/Morph";
 import rksHome from "@/content/images/rks-home.jpg";
 import rksMetals from "@/content/images/rks-metals.jpg";
 import rksPhone from "@/content/images/rks-phone.jpg";
@@ -40,13 +41,16 @@ export default function RksJewellers() {
         { label: "Client", value: "A gold seller in Nepal" },
         { label: "Built with", value: "Next.js, TypeScript, Express, MongoDB" },
       ]}
-      next={{ name: vybe.name, href: vybe.page }}
+      next={{ name: vybe.name, href: vybe.page, morph: "vybe-title" }}
+      media={
+        <figure className="case-screens">
+          <Morph name="rks-screen">
+            <Image src={rksHome} alt="Home page with entrances for retail and wholesale customers" sizes="(min-width: 768px) 70vw, 92vw" priority />
+          </Morph>
+          <Image src={rksPhone} alt="The same home page on a phone" sizes="(min-width: 768px) 18vw, 44vw" />
+        </figure>
+      }
     >
-      <figure className="case-screens">
-        <Image src={rksHome} alt="Home page with entrances for retail and wholesale customers" sizes="(min-width: 768px) 70vw, 92vw" priority />
-        <Image src={rksPhone} alt="The same home page on a phone" sizes="(min-width: 768px) 18vw, 44vw" />
-      </figure>
-
       <CaseSection title="The problem">
         <p>
           Most shops type in a price. A jeweller can’t: gold has a new rate

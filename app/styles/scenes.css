@@ -1,0 +1,295 @@
+/* The scenes the ball plays on its way down the page. Every rule here leaves the
+   finished picture when its script is missing or reduced motion is on. */
+
+/* ---------- Floodlights ----------
+   First visit of a session only (motion/lightsOn.ts). */
+[data-lights="coming"] .hero-beams polygon {
+  animation: lamp 0.5s 0.1s both;
+}
+[data-lights="coming"] .hero-beams polygon + polygon {
+  animation-delay: 0.45s;
+}
+[data-lights="coming"] .name {
+  animation: name-lit 1.1s 0.1s both;
+}
+[data-lights="coming"] .hero-stage .flat-ball {
+  animation: ball-lit 0.5s 0.95s both cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+/* Readable from the first moment. */
+[data-lights="coming"] .hero-copy {
+  animation: copy-lit 0.9s 0.3s both;
+}
+
+@keyframes lamp {
+  0%,
+  22% {
+    opacity: 0;
+  }
+  26% {
+    opacity: 0.8;
+  }
+  40% {
+    opacity: 0.15;
+  }
+  56%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes name-lit {
+  0%,
+  12% {
+    opacity: 0.1;
+  }
+  16% {
+    opacity: 0.5;
+  }
+  24% {
+    opacity: 0.18;
+  }
+  32%,
+  44% {
+    opacity: 0.55;
+  }
+  48% {
+    opacity: 0.9;
+  }
+  56% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ball-lit {
+  0% {
+    opacity: 0;
+    filter: brightness(2.4);
+  }
+  30% {
+    opacity: 1;
+    filter: brightness(1.7);
+  }
+  100% {
+    filter: none;
+  }
+}
+@keyframes copy-lit {
+  from {
+    opacity: 0.55;
+  }
+}
+
+/* ---------- Reading light ----------
+   Lines brighten as the ball passes them (motion/lighting.ts). */
+.read {
+  color: transparent;
+  background: linear-gradient(
+    var(--color-floodlight) calc(var(--by, 200rem) - 3.5rem),
+    var(--color-haze) calc(var(--by, 200rem) + 3.5rem)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+@media (forced-colors: active) {
+  .read {
+    color: CanvasText;
+    background: none;
+  }
+}
+
+/* ---------- Gold ring ----------
+   The picture is held for one screen of scrolling while the ball goes round. */
+.rks-screens {
+  scale: calc(0.74 + 0.26 * var(--grow, 1));
+  filter: brightness(calc(0.42 + 0.58 * var(--grow, 1)));
+}
+
+@media (min-width: 1024px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .rks {
+    margin-top: 0;
+  }
+  .rks-track {
+    height: 205svh;
+  }
+  .rks-pin {
+    position: sticky;
+    top: 0;
+    display: flex;
+    align-items: center;
+    height: 100svh;
+    padding: 3.5rem 0 5%;
+  }
+  .rks-stage {
+    flex: none;
+    width: min(74%, 142svh - 14rem);
+    margin-left: max(5%, (100% - (142svh - 14rem) * 1.28) / 2);
+  }
+  .rks-pin .unheld {
+    display: none;
+  }
+  .rks-pin .ring-wide path {
+    transition: none;
+  }
+  /* The front half is drawn first, right to left; the back half returns. */
+  .rks-pin .ring-wide.gold-ring-front path {
+    stroke-dashoffset: calc(1 - var(--ring-front, 1));
+  }
+  .rks-pin .ring-wide.gold-ring-back path {
+    stroke-dashoffset: calc(var(--ring-back, 1) - 1);
+  }
+  .rks .project-text {
+    margin-top: 2rem;
+  }
+}
+
+/* ---------- The last shot ----------
+   A dark stage over the pink section, held while pink floods it (motion/finish.ts). */
+.section.finale {
+  padding-top: 0;
+}
+
+.section > .six-track {
+  z-index: auto;
+  display: grid;
+}
+
+/* Held a little longer than the shot needs, so nothing below shows too early. */
+@media (min-height: 600px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .six-track {
+    height: 130svh;
+  }
+}
+
+.six-back,
+.six-front {
+  grid-area: 1 / 1;
+  position: sticky;
+  top: 0;
+  min-height: 100svh;
+}
+
+.six-front {
+  z-index: 11;
+  align-self: start;
+  padding: clamp(6.5rem, 16svh, 11rem) 0 3rem;
+}
+
+.six-back {
+  display: none;
+  margin-inline: calc(var(--gutter) * -1);
+  overflow: clip;
+  background: var(--color-step-4);
+}
+
+[data-flood] .six-back {
+  display: block;
+}
+
+.six-wash {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 300vmax;
+  height: 300vmax;
+  margin: -150vmax 0 0 -150vmax;
+  background: radial-gradient(closest-side, var(--color-ball) 88%, transparent);
+  transform: scale(0);
+}
+
+.six-front,
+.six-front .button {
+  transition:
+    color 0.3s,
+    background-color 0.3s;
+}
+
+/* Until the flood, the section keeps the night's colours. */
+[data-flood="off"] :is(.six-front, .header[data-behind="contact"], .over[data-tone="pink"]) {
+  --ink: var(--color-floodlight);
+  --label: var(--color-haze);
+  --focus: var(--color-ball);
+  --logo-ball: var(--color-ball);
+  color: var(--ink);
+}
+[data-flood="off"] .header[data-behind="contact"] {
+  background: var(--color-step-4);
+}
+[data-flood="off"] .six-front .button {
+  --text: var(--color-night);
+  --hover-fill: var(--color-ball);
+  --edge: var(--color-haze);
+}
+[data-flood="off"] .six-front .button-outline {
+  --text: var(--color-floodlight);
+}
+[data-flood="off"] .over[data-tone="pink"] a .over-dot {
+  border-color: var(--color-ball);
+  background: var(--color-ball);
+}
+
+/* ---------- Text entering view ---------- */
+[data-rise] {
+  transition:
+    opacity 0.6s var(--wait, 0s),
+    translate 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) var(--wait, 0s);
+}
+[data-rise="wait"] {
+  opacity: 0;
+  translate: 0 12px;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .button:active {
+    scale: 0.97;
+  }
+}
+
+/* ---------- Opening a project ---------- */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(.morph) {
+  animation-duration: 0.6s;
+  animation-timing-function: cubic-bezier(0.45, 0, 0.15, 1);
+}
+::view-transition-old(.appear) {
+  animation: 0.2s ease-in both view-out;
+}
+::view-transition-new(.appear) {
+  animation: 0.4s ease-out 0.3s both view-in;
+}
+/* Everything that did not travel follows the thing that did. */
+.case-head > :not(.case-title, .case-screens),
+.case-screens img + img {
+  animation: 0.45s ease-out 0.3s both view-in;
+}
+@keyframes view-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes view-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  ::view-transition-group(.morph) {
+    animation-duration: 0.4s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+  .case-head > *,
+  .case-screens img {
+    animation: none !important;
+  }
+}

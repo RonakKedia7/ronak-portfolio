@@ -5,6 +5,7 @@ import {
   dustVertex,
   glowFragment,
   quadVertex,
+  rippleFragment,
   swingFragment,
   swingVertex,
   trailFragment,
@@ -16,6 +17,8 @@ const TRAIL_POINTS = 48;
 const STRANDS = 26;
 const STRAND_STEPS = 72;
 const DUST = 80;
+/** Share of the last arc drawn before it meets the ball. */
+const SIX_CONTACT = 0.35;
 
 /** Largest number of real pixels drawn per page pixel, for each quality level. */
 const SHARPNESS = [2, 1.5, 1] as const;
@@ -46,7 +49,37 @@ function strandCurves(s: number, contact: Point, w: number, h: number): [Curve, 
   ];
 }
 
-function swingGeometry(contact: Point, w: number, h: number) {
+type Strand = (t: number) => Point;
+
+function driveStrand(s: number, contact: Point, w: number, h: number): Strand {
+  const curves = strandCurves(s, contact, w, h);
+  return (t) => (t < 0.5 ? onCurve(curves[0], t * 2) : onCurve(curves[1], t * 2 - 1));
+}
+
+/** The last shot: down from the left, through the ball, then a full loop overhead. */
+function sixStrand(s: number, contact: Point, w: number, h: number): Strand {
+  const sy = h / 900;
+  const sx = Math.max(w / 1440, sy * 0.5);
+  const meet = { x: (s * 14 - 7) * sx, y: (s * 10 - 5) * sy };
+  const down: Curve = [
+    { x: (-520 + s * 130) * sx, y: -contact.y - 40 },
+    { x: (-680 + s * 170) * sx, y: (-190 + s * 30) * sy },
+    { x: (-330 + s * 110) * sx, y: meet.y + (26 - s * 20) * sy },
+    meet,
+  ];
+  const rx = (235 + s * 95) * sx;
+  const ry = Math.min((235 + s * 65) * sy, contact.y * 0.46);
+  return (t) => {
+    if (t < SIX_CONTACT) return onCurve(down, t / SIX_CONTACT);
+    const turn = ((t - SIX_CONTACT) / (1 - SIX_CONTACT)) * Math.PI * 1.9;
+    const grow = 1 + 0.1 * turn;
+    const y = meet.y - ry + ry * Math.cos(turn) * grow;
+    // Leans back, as the follow-through does.
+    return { x: meet.x + rx * Math.sin(turn) * grow - (meet.y - y) * 0.2, y };
+  };
+}
+
+function swingGeometry(strand: typeof driveStrand, contact: Point, w: number, h: number) {
   const steps = STRAND_STEPS + 1;
   const position = new Float32Array(STRANDS * steps * 4);
   const at = new Float32Array(STRANDS * steps * 8);
@@ -55,10 +88,9 @@ function swingGeometry(contact: Point, w: number, h: number) {
   let i = 0;
   for (let k = 0; k < STRANDS; k++) {
     const s = k / (STRANDS - 1);
-    const curves = strandCurves(s, contact, w, h);
+    const point = strand(s, contact, w, h);
     // Half the strand's width, plus half a pixel of soft edge.
     const half = (0.7 + s * 1.5) * (w < 768 ? 0.7 : 1) + 0.5;
-    const point = (t: number) => (t < 0.5 ? onCurve(curves[0], t * 2) : onCurve(curves[1], t * 2 - 1));
     for (let j = 0; j < steps; j++, v += 4) {
       const t = j / STRAND_STEPS;
       const here = point(t);
@@ -156,7 +188,29 @@ export function createGlBall(host: HTMLElement, onLost: () => void): BallRendere
     uHead: { value: 0 },
     uFade: { value: 0 },
   });
-  let swing: Mesh | null = null;
+  const arcs: Record<BallFrame["arc"], Mesh | null> = { drive: null, six: null };
+  function shapeArc(kind: BallFrame["arc"], contact: Point | null) {
+    arcs[kind]?.geometry.remove();
+    arcs[kind] = null;
+    if (!contact) return;
+    const shape = swingGeometry(kind === "six" ? sixStrand : driveStrand, contact, width, stageHeight);
+    arcs[kind] = new Mesh(gl, {
+      geometry: new Geometry(gl, {
+        position: { size: 2, data: shape.position },
+        at: { size: 4, data: shape.at },
+        index: { data: shape.index },
+      }),
+      program: swingProgram,
+    });
+  }
+
+  const ripple = quad(
+    program(quadVertex, rippleFragment, {
+      uCenter: { value: [0, 0] },
+      uHalf: { value: [1, 1] },
+      uRipple: { value: 0 },
+    }),
+  );
 
   const dust = new Mesh(gl, {
     geometry: new Geometry(gl, { seed: { size: 4, data: dustSeeds() } }),
@@ -172,6 +226,7 @@ export function createGlBall(host: HTMLElement, onLost: () => void): BallRendere
   let level = 0;
   let width = 1;
   let height = 1;
+  let stageHeight = 1;
 
   const lost = (event: Event) => {
     event.preventDefault();
@@ -233,8 +288,16 @@ export function createGlBall(host: HTMLElement, onLost: () => void): BallRendere
     const seen = x > -r * 3 && x < width + r * 3 && y > -r * 3 && y < height + r * 3;
 
     drawGlow(x, f.floor.y + top, f.floor.radius, f.floor.radius * 0.33, f.floor.strength);
+    if (f.ripple.progress > 0 && f.ripple.progress < 1) {
+      const u = ripple.program.uniforms;
+      u.uCenter.value = [f.ripple.x, f.ripple.y + f.rippleTop];
+      u.uHalf.value = [f.ripple.r * 6, f.ripple.r * 1.7];
+      u.uRipple.value = f.ripple.progress;
+      ripple.draw();
+    }
     if (seen) drawGlow(x, y, r * 3.2, r * 3.2, 0.62 * f.glow);
 
+    const swing = arcs[f.arc];
     if (swing && f.swing > 0 && f.swingFade < 1) {
       const u = swingProgram.uniforms;
       u.uCenter.value = [f.contact.x, f.contact.y + top];
@@ -271,18 +334,12 @@ export function createGlBall(host: HTMLElement, onLost: () => void): BallRendere
     resize(w: number, h: number, contact: Point, tallest: number) {
       width = w;
       height = tallest;
+      stageHeight = h;
       applySize();
-      swing?.geometry.remove();
-      const shape = swingGeometry(contact, w, h);
-      swing = new Mesh(gl, {
-        geometry: new Geometry(gl, {
-          position: { size: 2, data: shape.position },
-          at: { size: 4, data: shape.at },
-          index: { data: shape.index },
-        }),
-        program: swingProgram,
-      });
+      shapeArc("drive", contact);
     },
+    setSix: (contact) => shapeArc("six", contact),
+    setFront: (front) => canvas.classList.toggle("ball-canvas-front", front),
     setLevel(next: number) {
       level = next;
       applySize();
@@ -296,7 +353,7 @@ export function createGlBall(host: HTMLElement, onLost: () => void): BallRendere
         ball: still, turn: new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1]), spin: 0, press: 0, glow: 1,
         floor: { y: middle.y, radius: 40, strength: 1 },
         trail: [still, { ...still, x: middle.x + 9 }], trailSeconds: 1,
-        contact: middle, swing: 0.5, swingFade: 0, flash: 1, dust: 0.5,
+        contact: middle, arc: "drive", ripple: { ...still, progress: 0.5 }, rippleTop: 0, swing: 0.5, swingFade: 0, flash: 1, dust: 0.5,
       });
       gl.finish();
     },
@@ -306,7 +363,8 @@ export function createGlBall(host: HTMLElement, onLost: () => void): BallRendere
       square.remove();
       trailShape.remove();
       dust.geometry.remove();
-      swing?.geometry.remove();
+      shapeArc("drive", null);
+      shapeArc("six", null);
       compiled.forEach((made) => made.remove());
       gl.getExtension("WEBGL_lose_context")?.loseContext();
     },

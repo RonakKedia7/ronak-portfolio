@@ -14,13 +14,13 @@ function MenuIcon({ open }: { open: boolean }) {
   );
 }
 
-/** `home` marks the page with the six sections, where the header reacts to scrolling. */
-export function Header({ home = false }: { home?: boolean }) {
+/** `home` marks the page with the six sections, where the header reacts to scrolling. `clear` leaves out the bar. */
+export function Header({ home = false, clear = false }: { home?: boolean; clear?: boolean }) {
   const menu = useRef<HTMLDialogElement>(null);
   const current = useSectionAt("middle", home ? "home" : null);
   const behind = useSectionAt("header", home ? "home" : null);
   // The bar stays clear until the hero has mostly left the screen.
-  const backdrop = !home ? "none" : behind === "home" && current !== "home" ? "about" : behind;
+  const backdrop = !home ? (clear ? undefined : "none") : behind === "home" && current !== "home" ? "about" : behind;
   const number = sections.find((section) => section.id === current)?.number;
   /** Section addresses are local on the homepage and lead back to it from elsewhere. */
   const to = (id: string) => (home ? `#${id}` : `/#${id}`);

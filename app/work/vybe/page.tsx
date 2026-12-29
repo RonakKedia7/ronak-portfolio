@@ -26,6 +26,7 @@ export default function Vybe() {
   return (
     <CaseStudy
       title={vybe.name}
+      morph="vybe-title"
       summary="A social app where the chat stays correct through reloads, extra tabs and lost replies."
       links={[
         { label: "Open the app", href: vybe.live },
@@ -38,11 +39,12 @@ export default function Vybe() {
         { label: "First visit", value: "Can take a minute while the server wakes" },
       ]}
       next={{ name: rks.name, href: rks.page }}
+      media={
+        <div className="case-chat">
+          <ChatPreview />
+        </div>
+      }
     >
-      <div className="case-chat">
-        <ChatPreview />
-      </div>
-
       <CaseSection title="The problem">
         <p>
           Sending a chat message is easy. Keeping both sides in agreement isn’t:

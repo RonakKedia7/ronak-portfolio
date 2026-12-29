@@ -155,6 +155,20 @@ void main() {
 }
 `;
 
+/** A flat ring of light, spreading on the ground where the ball lands. */
+export const rippleFragment = /* glsl */ `${FRAGMENT}
+in vec2 vAt;
+in float vDown;
+uniform float uRipple;
+void main() {
+  float d = length(vAt);
+  float at = mix(0.15, 0.9, 1.0 - pow(1.0 - uRipple, 2.5));
+  float band = exp(-pow((d - at) / 0.07, 2.0)) + 0.35 * (1.0 - smoothstep(0.0, at, d));
+  vec3 c = mix(PINK, LAMP, white(vDown)) * band * pow(1.0 - uRipple, 1.6) * (1.0 - smoothstep(0.9, 1.0, d));
+  outColor = light(c);
+}
+`;
+
 /** The bat, seen only as the light it leaves behind. */
 export const swingVertex = /* glsl */ `${PIXELS}
 in vec2 position;

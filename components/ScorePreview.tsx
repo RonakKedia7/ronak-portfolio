@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+
 const keys = ["0", "1", "2", "3", "4", "6", "WD", "W"];
 
 /** Angle in degrees, length, and whether the shot reached the boundary. */
@@ -21,15 +23,17 @@ export function ScorePreview() {
           ))}
         </div>
       </div>
-      <svg viewBox="-100 -100 200 200" fill="none" className="score-map">
+      <svg viewBox="-100 -100 200 200" fill="none" data-lit data-once className="score-map">
         <circle r="98" stroke="#5a5d6b" strokeWidth="1.4" />
         <circle r="52" stroke="#3b3f4e" strokeWidth="1.4" strokeDasharray="4 4" />
         <rect x="-5" y="-16" width="10" height="32" fill="#3b4154" />
-        {shots.map(([angle, length, boundary]) => {
+        {shots.map(([angle, length, boundary], index) => {
           const turn = (angle * Math.PI) / 180;
           return (
             <path
               key={angle}
+              pathLength="1"
+              style={{ "--i": index } as CSSProperties}
               d={`M0 -12L${(Math.cos(turn) * length).toFixed(1)} ${(Math.sin(turn) * length).toFixed(1)}`}
               stroke={boundary ? "#ff3e78" : "#9295a3"}
               strokeWidth={boundary ? 2.4 : 1.6}

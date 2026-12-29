@@ -17,6 +17,8 @@ export function createFlatBall(slot: HTMLElement): BallRenderer {
       };
     },
     warm() {},
+    setSix() {},
+    setFront() {},
     setLevel() {},
     draw({ ball, spin, press }) {
       const x = ball.x - base.x;

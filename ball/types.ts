@@ -25,6 +25,11 @@ export type BallFrame = {
   trail: readonly TrailPoint[];
   trailSeconds: number;
   contact: Point;
+  /** Which arc of light the bat leaves. */
+  arc: "drive" | "six";
+  /** Light spreading on the ground, on the ball's own scale; progress from 0 to 1. */
+  ripple: Point & { r: number; progress: number };
+  rippleTop: number;
   /** Progress of the arc of light and of its fade. */
   swing: number;
   swingFade: number;
@@ -37,6 +42,10 @@ export interface BallRenderer {
   readonly kind: "gl" | "flat";
   /** `tallest` is the full screen height, which on phones exceeds the stage. */
   resize(width: number, height: number, contact: Point, tallest: number): void;
+  /** Prepares the last shot's arc, struck at this point of its stage. */
+  setSix(contact: Point | null): void;
+  /** Draws the ball over the page's pictures instead of behind them. */
+  setFront(front: boolean): void;
   draw(frame: BallFrame): void;
   /** Draws every effect once, unseen, so the first strike does not stutter. */
   warm(): void;

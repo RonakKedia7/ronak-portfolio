@@ -1,27 +1,36 @@
 import type { ReactNode } from "react";
 import { site } from "@/content/site";
 import { ButtonLink } from "./ButtonLink";
+import { Entrances } from "./Entrances";
 import { Header } from "./Header";
+import { Morph } from "./Morph";
 import { SmartLink } from "./SmartLink";
 
 type Props = {
   title: string;
+  /** Title shared with other pages, for the move between them (see Morph). */
+  morph?: string;
   summary: string;
   facts: { label: string; value: string }[];
   links: { label: string; href: string }[];
   accent?: "gold" | "pink";
-  next: { name: string; href: string };
+  next: { name: string; href: string; morph?: string };
+  /** The picture under the opening. */
+  media: ReactNode;
   children: ReactNode;
 };
 
 /** Shared frame for a case study: opening, body, next project, contact line. */
-export function CaseStudy({ title, summary, facts, links, accent = "pink", next, children }: Props) {
+export function CaseStudy({ title, morph, summary, facts, links, accent = "pink", next, media, children }: Props) {
   return (
     <>
       <Header />
+      <Entrances />
       <main id="main" tabIndex={-1} className="case" data-accent={accent}>
         <header className="case-head">
-          <h1 className="case-title">{title}</h1>
+          <Morph name={morph}>
+            <h1 className="case-title">{title}</h1>
+          </Morph>
           <p className="case-summary">{summary}</p>
           <div className="actions">
             {links.map(({ label, href }, index) => (
@@ -30,6 +39,7 @@ export function CaseStudy({ title, summary, facts, links, accent = "pink", next,
               </ButtonLink>
             ))}
           </div>
+          {media}
           <dl className="case-facts">
             {facts.map(({ label, value }) => (
               <div key={label}>
@@ -43,7 +53,9 @@ export function CaseStudy({ title, summary, facts, links, accent = "pink", next,
         <nav aria-label="Next project" className="case-next">
           <SmartLink href={next.href}>
             <span className="label">Next project</span>
-            <span className="project-title project-title-big">{next.name}</span>
+            <Morph name={next.morph}>
+              <span className="project-title project-title-big">{next.name}</span>
+            </Morph>
           </SmartLink>
         </nav>
       </main>

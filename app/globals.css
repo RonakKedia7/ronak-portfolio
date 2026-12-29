@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "./styles/sections.css";
 @import "./styles/case-study.css";
+@import "./styles/scenes.css";
+@import "./styles/lost.css";
 
 @theme {
   --color-night: #0a0b10;
@@ -203,6 +205,11 @@ main:focus {
   pointer-events: none;
 }
 
+/* While the ball passes in front of a picture. Still under the header. */
+.ball-canvas-front {
+  z-index: 12;
+}
+
 /* Reduced motion: the canvas belongs to the hero and scrolls away with it. */
 .hero-stage .ball-canvas {
   position: absolute;
@@ -312,7 +319,7 @@ main:focus {
   --to: var(--color-night);
 }
 
-.section > .label {
+.section-number {
   margin-bottom: 1.5rem;
 }
 

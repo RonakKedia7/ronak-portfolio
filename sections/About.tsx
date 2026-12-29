@@ -7,17 +7,17 @@ export function About() {
       {/* A right-arm leg break: drifts right, dips, lands and turns left. */}
       <BallStop at={0.42} className="top-[16%] right-[24%] w-14 max-md:top-[9%] max-md:right-1 max-md:w-4" />
       <BallStop at={0.5} className="top-[30%] right-[14%] w-14 max-md:hidden" />
-      <BallStop at={0.62} hop={70} className="top-[44%] right-[20%] w-14 max-md:hidden" />
-      <p className="lead">
+      <BallStop at={0.62} hop={70} land className="top-[44%] right-[20%] w-14 max-md:hidden" />
+      <p className="lead read" data-ball-light>
         I went to school in Kathmandu and now study computer science at NIT
         Rourkela. I like owning a product from end to end.
       </p>
       <div className="about-more">
-        <p>
+        <p className="read" data-ball-light>
           For RKS Jewellers, a jeweller in Nepal, that meant building the shop,
           the staff dashboard, the API behind them and the deployment.
         </p>
-        <p>Away from the keyboard, I bat left-handed and bowl leg spin.</p>
+        <p className="read" data-ball-light>Away from the keyboard, I bat left-handed and bowl leg spin.</p>
       </div>
     </Section>
   );

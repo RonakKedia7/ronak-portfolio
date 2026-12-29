@@ -24,6 +24,7 @@
   text-wrap: balance;
 }
 
+/* The picture stands on its own; the facts follow it. */
 .case-facts {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

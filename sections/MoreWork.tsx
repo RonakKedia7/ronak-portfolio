@@ -14,7 +14,7 @@ export function MoreWork() {
         {/* Down the side margin, clear of the panels. */}
         <BallStop at={0.5} className="-top-28 left-[calc(var(--gutter)*-0.5-0.875rem)] w-7 max-md:hidden" />
         <BallStop at={0.55} className="bottom-12 left-[calc(var(--gutter)*-0.5-0.875rem)] w-7 max-md:hidden" />
-        <article aria-labelledby="scorehive-title" className="panel">
+        <article aria-labelledby="scorehive-title" data-ball-light className="panel">
           <h3 id="scorehive-title" className="panel-title">
             ScoreHive <span className="tag">In progress</span>
           </h3>
@@ -28,7 +28,7 @@ export function MoreWork() {
           </SmartLink>
           <ScorePreview />
         </article>
-        <article aria-labelledby="echo-title" className="panel panel-echo">
+        <article aria-labelledby="echo-title" data-ball-light className="panel panel-echo">
           <div>
             <h3 id="echo-title" className="panel-title">
               Echo
@@ -43,8 +43,8 @@ export function MoreWork() {
         </article>
       </div>
       {/* Along the ground: the ball rolls the length of this line. */}
-      <div className="ground">
-        <BallStop at={0.86} className="bottom-0 left-[2%] w-14 max-md:left-auto max-md:right-1 max-md:w-4" />
+      <div data-ball-light className="ground">
+        <BallStop at={0.86} land className="bottom-0 left-[2%] w-14 max-md:left-auto max-md:right-1 max-md:w-4" />
         <BallStop at={0.5} className="bottom-0 left-[78%] w-14 max-md:left-2 max-md:w-6" />
       </div>
     </Section>

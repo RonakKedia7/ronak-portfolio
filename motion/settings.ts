@@ -34,5 +34,14 @@ export const travel = {
 
 export const pointer = { turn: 0.75, follow: 6 } as const;
 
+/** The gold ring: how much larger the ball is in front, and when the picture is full size. */
+export const ring = { depth: 0.42, grown: 0.72 } as const;
+
+/** The last shot. The leading strand of the arc reaches the ball at `contact`. */
+export const six = { swing: 0.75, contact: 0.23, flight: 0.7, flood: 0.85 } as const;
+
+/** Light spreading along the ground where the ball lands. */
+export const ripple = { duration: 0.75, squash: 0.55 } as const;
+
 /** Trail length in seconds for each quality level, best first. */
 export const trailSeconds = [0.3, 0.3, 0.16] as const;

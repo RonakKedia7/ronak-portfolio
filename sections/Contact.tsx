@@ -2,28 +2,33 @@ import { BallStop } from "@/components/BallStop";
 import { ButtonLink } from "@/components/ButtonLink";
 import { ContactForm } from "@/components/ContactForm";
 import { Footer } from "@/components/Footer";
-import { Section } from "@/components/Section";
+import { SectionHeading } from "@/components/Section";
 import { SmartLink } from "@/components/SmartLink";
 import { site } from "@/content/site";
 
 export function Contact() {
   return (
-    <Section id="contact" className="on-pink" heading="Open to internships and freelance work.">
-      <BallStop at={0.6} className="top-10 left-[56%] w-14 max-lg:left-[80%] max-md:left-auto max-md:right-1 max-md:w-4" />
-      <div className="contact">
-        <div>
-          <div className="actions mt-0">
+    <section id="contact" data-section aria-labelledby="contact-title" className="section on-pink finale">
+      {/* The last shot: a dark stage that floods pink (motion/finish.ts). Without it, simply pink. */}
+      <div className="six-track">
+        <div aria-hidden="true" className="six-back">
+          <div className="six-wash" />
+        </div>
+        <div className="six-front">
+          <BallStop scene="finish" />
+          <SectionHeading id="contact" heading="Open to internships and freelance work." />
+          <div className="actions">
             <ButtonLink href={site.resume}>View resume</ButtonLink>
             <ButtonLink href={site.resume} download="Ronak-Kedia-Resume.pdf" outline>
               Download PDF
             </ButtonLink>
           </div>
-          <p className="mt-10">
+          <p className="mt-8">
             <a href={`mailto:${site.email}`} className="text-link text-[clamp(1.35rem,2.1vw,1.9rem)] font-bold tracking-tight">
               {site.email}
             </a>
           </p>
-          <ul className="mt-3 flex flex-wrap gap-x-8">
+          <ul className="mt-2 flex flex-wrap gap-x-8">
             {site.profiles.map(({ label, href }) => (
               <li key={label}>
                 <SmartLink href={href} className="text-link font-semibold">
@@ -33,11 +38,14 @@ export function Contact() {
             ))}
           </ul>
         </div>
+      </div>
+      <div className="contact">
+        <h3 className="form-intro">Or write to me here.</h3>
         <ContactForm />
         {/* Between the columns on wide screens, down the margin on phones. */}
-        <BallStop at={0.6} className="bottom-8 left-[51%] w-14 max-lg:left-auto max-lg:right-[calc(var(--gutter)*-0.5-0.5rem)] max-lg:w-4" />
+        <BallStop at={0.6} className="bottom-8 left-[45%] w-14 max-lg:left-auto max-lg:right-[calc(var(--gutter)*-0.5-0.5rem)] max-lg:w-4" />
       </div>
       <Footer />
-    </Section>
+    </section>
   );
 }

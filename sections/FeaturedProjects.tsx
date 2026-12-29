@@ -3,6 +3,7 @@ import { BallStop } from "@/components/BallStop";
 import { ButtonLink } from "@/components/ButtonLink";
 import { ChatPreview } from "@/components/ChatPreview";
 import { GoldRing } from "@/components/GoldRing";
+import { Morph } from "@/components/Morph";
 import { Section } from "@/components/Section";
 import rksHome from "@/content/images/rks-home.jpg";
 import rksPhone from "@/content/images/rks-phone.jpg";
@@ -18,15 +19,25 @@ export function FeaturedProjects() {
       <BallStop className="top-0 left-[58%] w-14 max-md:left-auto max-md:right-1 max-md:w-4" />
 
       <article aria-labelledby="rks-title" className="rks" data-lit>
-        <div className="rks-stage">
-          <GoldRing layer="back" {...wideRing} className="max-md:hidden" />
-          <GoldRing layer="back" {...phoneRing} className="md:hidden" />
-          <Image src={rksHome} alt="RKS Jewellers home page with retail and wholesale entrances" sizes="(min-width: 768px) 66vw, 1px" className="rks-wide" />
-          <Image src={rksPhone} alt="RKS Jewellers home page on a phone" sizes="(min-width: 768px) 18vw, 60vw" className="rks-phone" />
-          <GoldRing layer="front" {...wideRing} className="max-md:hidden" />
-          <GoldRing layer="front" {...phoneRing} className="md:hidden" />
-          {/* The right-hand end of the ring. */}
-          <BallStop at={0.5} className="top-[27%] left-[108%] w-14 max-md:top-[25%] max-md:left-auto max-md:right-[-1rem] max-md:w-4" />
+        {/* On large screens the picture is held while the ball goes round it (motion/ring.ts). */}
+        <div className="rks-track">
+          <div className="rks-pin">
+            <BallStop scene="ring" />
+            <div className="rks-stage">
+              <GoldRing layer="back" {...wideRing} className="ring-wide max-md:hidden" />
+              <GoldRing layer="back" {...phoneRing} className="md:hidden" />
+              <div className="rks-screens">
+                <Morph name="rks-screen">
+                  <Image src={rksHome} alt="RKS Jewellers home page with retail and wholesale entrances" sizes="(min-width: 768px) 66vw, 1px" className="rks-wide" />
+                </Morph>
+                <Image src={rksPhone} alt="RKS Jewellers home page on a phone" sizes="(min-width: 768px) 18vw, 60vw" className="rks-phone" />
+              </div>
+              <GoldRing layer="front" {...wideRing} className="ring-wide max-md:hidden" />
+              <GoldRing layer="front" {...phoneRing} className="md:hidden" />
+              {/* The right-hand end of the ring, where the picture is not held in place. */}
+              <BallStop at={0.5} className="unheld top-[27%] left-[108%] w-14 max-md:top-[25%] max-md:left-auto max-md:right-[-1rem] max-md:w-4" />
+            </div>
+          </div>
         </div>
         <div className="project-text">
           <div>
@@ -47,7 +58,7 @@ export function FeaturedProjects() {
           </p>
           <BallStop className="top-[20%] left-[45%] w-10 max-md:left-auto max-md:right-[-1rem] max-md:w-4" />
         </div>
-        <dl className="rules">
+        <dl data-lit data-once className="rules">
           {goldRules.map(({ title, text }) => (
             <div key={title}>
               <dt>{title}</dt>
@@ -57,12 +68,14 @@ export function FeaturedProjects() {
         </dl>
       </article>
 
-      <article aria-labelledby="vybe-title" className="vybe" data-lit>
+      <article aria-labelledby="vybe-title" className="vybe">
         <BallStop at={0.5} className="-top-24 left-[30%] w-10 max-lg:left-[88%] max-md:-top-12 max-md:left-auto max-md:right-[-1rem] max-md:w-4" />
         <div>
-          <h3 id="vybe-title" className="project-title project-title-big">
-            Vybe
-          </h3>
+          <Morph name="vybe-title">
+            <h3 id="vybe-title" className="project-title project-title-big">
+              Vybe
+            </h3>
+          </Morph>
           <p className="project-story mt-8">
             A social app with posts, 24-hour stories and live chat. Messages
             arrive without a refresh, and a brief connection drop doesn’t show
@@ -79,6 +92,8 @@ export function FeaturedProjects() {
         <ChatPreview>
           <BallStop at={0.55} className="-top-5 right-[-1rem] w-4 md:right-[-4rem] md:w-8 lg:hidden" />
           <BallStop at={0.52} className="top-[42%] left-1/2 ml-[-1.25rem] w-10 max-md:ml-[-0.75rem] max-md:w-6" />
+          {/* Clear of the caption before it turns towards the next section. */}
+          <BallStop className="bottom-[-9rem] left-1/2 ml-[-1.25rem] w-10 max-lg:hidden" />
         </ChatPreview>
       </article>
     </Section>

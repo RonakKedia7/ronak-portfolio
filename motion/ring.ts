@@ -1,0 +1,76 @@
+import type { Point } from "@/ball/types";
+import { clamp, ease } from "./math";
+import { ring as timing } from "./settings";
+
+/**
+ * The gold ring around RKS Jewellers. On large screens the picture is held in
+ * place (CSS sticky) while the ball goes round it once, drawing the ring.
+ */
+export type Ring = {
+  /** Scroll positions between which the picture is held. */
+  start: number;
+  end: number;
+  /** Where the held area sits on screen for a scroll position. */
+  top(scroll: number): number;
+  /** The ball on the ring, inside the held area. `front` means over the picture. */
+  place(scroll: number): Point & { r: number; front: boolean };
+  /** Draws the ring up to the ball and brings the picture up to full size. */
+  show(scroll: number): void;
+};
+
+const SAMPLES = 80;
+
+export function createRing(ballRadius: number): Ring | null {
+  const track = document.querySelector<HTMLElement>(".rks-track");
+  const pin = track?.querySelector<HTMLElement>(".rks-pin");
+  const stage = pin?.querySelector<HTMLElement>(".rks-stage");
+  if (!track || !pin || !stage || getComputedStyle(pin).position !== "sticky") return null;
+  if (track.offsetHeight <= pin.offsetHeight) return null;
+
+  const held = pin.getBoundingClientRect();
+  // The front half first, right to left, then the back half home again.
+  const points = (["front", "back"] as const).flatMap((layer) => {
+    const path = stage.querySelector<SVGPathElement>(`.ring-wide.gold-ring-${layer} path`);
+    const matrix = path?.getScreenCTM();
+    if (!path || !matrix) return [];
+    const length = path.getTotalLength();
+    return Array.from({ length: SAMPLES + 1 }, (_, i) => {
+      const along = layer === "front" ? i / SAMPLES : 1 - i / SAMPLES;
+      const at = path.getPointAtLength(along * length).matrixTransform(matrix);
+      return { x: at.x, y: at.y - held.top };
+    });
+  });
+  if (points.length === 0) return null;
+
+  const start = track.getBoundingClientRect().top + window.scrollY;
+  const end = start + track.offsetHeight - pin.offsetHeight;
+  const progress = (scroll: number) => ease(clamp((scroll - start) / (end - start)));
+  let shown = -1;
+
+  return {
+    start,
+    end,
+    top: (scroll) => (scroll < start ? start - scroll : Math.min(end - scroll, 0)),
+    place(scroll) {
+      const p = progress(scroll);
+      const t = p * (points.length - 1);
+      const i = Math.min(Math.floor(t), points.length - 2);
+      const [a, b] = [points[i], points[i + 1]];
+      return {
+        x: a.x + (b.x - a.x) * (t - i),
+        y: a.y + (b.y - a.y) * (t - i),
+        // Larger as it passes in front, smaller behind.
+        r: ballRadius * (1 + timing.depth * Math.sin(p * 2 * Math.PI)),
+        front: p > 0 && p < 0.5,
+      };
+    },
+    show(scroll) {
+      const p = progress(scroll);
+      if (p === shown) return;
+      shown = p;
+      stage.style.setProperty("--ring-front", clamp(p * 2).toFixed(4));
+      stage.style.setProperty("--ring-back", clamp(p * 2 - 1).toFixed(4));
+      stage.style.setProperty("--grow", ease(clamp(p / timing.grown)).toFixed(4));
+    },
+  };
+}
