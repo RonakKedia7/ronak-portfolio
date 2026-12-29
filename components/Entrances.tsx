@@ -3,9 +3,9 @@
 import { useEffect } from "react";
 
 const RISING = [
-  ".section-heading", ".lead", ".about-more p", ".project-title", ".project-story", ".project-text .actions",
-  ".vybe .label", ".vybe .actions", ".rules > div", ".panel > *:not(.score)", ".entries li", ".figures li", ".skills > div",
-  ".form-intro", ".form", ".case-section h2", ".case-body > *",
+  ".section-heading", ".lead", ".about-statement", ".project-title", ".project-story", ".project-text .actions",
+  ".vybe .label", ".vybe .actions", ".player-card dl > div", ".panel > *:not(.score)", ".entries li", ".figures li", ".skills > div",
+  ".form-intro", ".form", ".case-statement", ".case-prose > *", ".price-sum", ".rate",
 ].join(",");
 
 /**

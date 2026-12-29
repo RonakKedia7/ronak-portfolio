@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { BallStop } from "@/components/BallStop";
 import { Section } from "@/components/Section";
+import { SmartLink } from "@/components/SmartLink";
 import { achievements, education, roles, skills } from "@/content/experience";
 
 /** One bounce of the ball lands on the line above each group. */
@@ -40,10 +41,16 @@ export function Experience() {
       </Group>
       <Group title="Achievements" hop={120}>
         <ul className="figures">
-          {achievements.map(({ figure, text }) => (
+          {achievements.map(({ figure, text, link }) => (
             <li key={figure}>
               <p className="figure">{figure}</p>
               <p>{text}</p>
+              {link && (
+                <SmartLink href={link.href} className="text-link font-semibold">
+                  {link.label}
+                  <span className="sr-only"> on LeetCode</span>
+                </SmartLink>
+              )}
             </li>
           ))}
         </ul>
@@ -53,7 +60,13 @@ export function Experience() {
           {skills.map(({ group, items }) => (
             <div key={group}>
               <dt>{group}</dt>
-              <dd>{items}</dd>
+              <dd>
+                <ul className="skill-items" data-ball-light>
+                  {items.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </dd>
             </div>
           ))}
         </dl>

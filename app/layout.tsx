@@ -9,12 +9,12 @@ const martianMono = Martian_Mono({ subsets: ["latin"], weight: "400", variable: 
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: { default: site.title, template: `%s | ${site.name}` },
+  title: { default: site.title, template: `%s | ${site.title}` },
   description: site.description,
   authors: [{ name: site.name }],
   openGraph: {
     type: "website",
-    siteName: site.name,
+    siteName: site.title,
     title: site.title,
     description: site.description,
     url: "/",

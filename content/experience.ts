@@ -1,9 +1,20 @@
+import { profiles } from "./site";
+
+/** Shown beside the introduction, like the details on a cricketer's profile. */
+export const playerCard = [
+  { label: "School", value: "Kathmandu, Nepal" },
+  { label: "University", value: "NIT Rourkela" },
+  { label: "Studying", value: "Computer Science" },
+  { label: "Bats", value: "Left-handed" },
+  { label: "Bowls", value: "Right-arm leg spin" },
+];
+
 export const roles = [
   {
     title: "Lead Full Stack Developer",
     place: "RKS Jewellers",
     dates: "May 2026 to present",
-    text: "Sole developer of the storefront, staff dashboard, API, database and deployment.",
+    text: "Sole developer of the storefront, admin dashboard, API, database and deployment.",
   },
   {
     title: "Developer",
@@ -26,16 +37,16 @@ export const education = {
   text: "CGPA 8.76.",
 };
 
-export const achievements = [
+export const achievements: { figure: string; text: string; link?: { label: string; href: string } }[] = [
   { figure: "3rd", text: "of more than 200 participants at the Pravaah 2026 Web Hackathon, a 24-hour contest at IIT Bhubaneswar." },
-  { figure: "300+", text: "problems solved on LeetCode." },
+  { figure: "300+", text: "problems solved on LeetCode.", link: { label: "See my profile", href: profiles.leetcode } },
 ];
 
 export const skills = [
-  { group: "Web", items: "React, Next.js, TypeScript, JavaScript, Tailwind CSS" },
-  { group: "Mobile", items: "React Native, Expo" },
-  { group: "Server and real time", items: "Node.js, Express, Socket.IO, REST APIs" },
-  { group: "Data", items: "MongoDB, PostgreSQL, MySQL, SQLite" },
-  { group: "Quality and delivery", items: "Unit and integration testing, GitHub Actions, Vercel" },
-  { group: "Other languages", items: "Python, C, C++, SQL" },
+  { group: "Web", items: ["React", "Next.js", "TypeScript", "JavaScript", "Tailwind CSS"] },
+  { group: "Mobile", items: ["React Native", "Expo"] },
+  { group: "Server and real time", items: ["Node.js", "Express", "Socket.IO", "REST APIs"] },
+  { group: "Data", items: ["MongoDB", "PostgreSQL", "MySQL", "SQLite"] },
+  { group: "Quality and delivery", items: ["Unit and integration testing", "GitHub Actions", "Vercel"] },
+  { group: "Other languages", items: ["Python", "C", "C++", "SQL"] },
 ];

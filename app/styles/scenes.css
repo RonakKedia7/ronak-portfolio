@@ -267,11 +267,6 @@
 ::view-transition-new(.appear) {
   animation: 0.4s ease-out 0.3s both view-in;
 }
-/* Everything that did not travel follows the thing that did. */
-.case-head > :not(.case-title, .case-screens),
-.case-screens img + img {
-  animation: 0.45s ease-out 0.3s both view-in;
-}
 @keyframes view-out {
   to {
     opacity: 0;
@@ -293,10 +288,6 @@
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) {
-    animation: none !important;
-  }
-  .case-head > *,
-  .case-screens img {
     animation: none !important;
   }
 }

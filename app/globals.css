@@ -726,6 +726,12 @@ html:has(.menu[open]) {
   --wdth: 125;
 }
 
+/* Above the empty part of the letters' line. */
+.footer > .text-link {
+  position: relative;
+  z-index: 1;
+}
+
 /* The gap waits for the travelling ball; without it, the drawn ball is already home. */
 .name-final .ball-slot::before {
   border-color: var(--color-night);

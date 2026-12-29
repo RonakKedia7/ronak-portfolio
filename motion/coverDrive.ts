@@ -8,6 +8,7 @@ import { lightsOn } from "./lightsOn";
 import { chase, clamp, ease, mix } from "./math";
 import { createQuality } from "./quality";
 import { createRing, type Ring } from "./ring";
+import { screenHeight } from "./screen";
 import { drive, letterWidth, pointer, ripple, trailSeconds, travel } from "./settings";
 import { createStats } from "./stats";
 import { ballTurn } from "./turn";
@@ -24,16 +25,6 @@ type Elements = {
   word: HTMLElement;
   slot: HTMLElement;
 };
-
-/** Screen height with a phone browser's toolbars hidden. */
-function fullScreenHeight() {
-  const probe = document.createElement("div");
-  probe.style.cssText = "position:fixed;top:0;width:0;height:100lvh;visibility:hidden";
-  document.body.append(probe);
-  const { offsetHeight } = probe;
-  probe.remove();
-  return offsetHeight || window.innerHeight;
-}
 
 function curve(a: Point, b: Point, c: Point, d: Point, t: number): Point {
   const u = 1 - t;
@@ -102,7 +93,9 @@ function start(el: Elements, calm: boolean): () => void {
   let joining = false;
   let space: Space = "hero";
   let landed = false;
-  const footerName = document.querySelector<HTMLElement>(".name-final");
+  // Other pages stay in the document, hidden, so everything is looked up inside this one.
+  const page = track.closest("main")!;
+  const footerName = page.querySelector<HTMLElement>(".name-final");
   const footerSlot = footerName?.querySelector<HTMLElement>(".ball-slot");
   const press = { amount: 0 };
   const spread = { x: 0, y: 0, r: 1, progress: 0 };
@@ -140,7 +133,7 @@ function start(el: Elements, calm: boolean): () => void {
     text = { left: letters.left - frame.left, top: letters.top - frame.top, width: letters.width };
     contact = { x: width * 0.54, y: height * 0.725 };
     trail = [];
-    tallest = calm ? height : fullScreenHeight();
+    tallest = calm ? height : screenHeight("lvh");
     renderer.resize(width, height, contact, tallest);
     planJourney();
   }
@@ -161,6 +154,7 @@ function start(el: Elements, calm: boolean): () => void {
         { scroll: launch, x: width + small * 8, y: launch + contact.y + height * 0.13, r: small },
         { height, tallest },
         { ring, finish },
+        page,
       );
     }
     renderer.setSix(finish && journey ? finish.contact : null);
@@ -176,7 +170,7 @@ function start(el: Elements, calm: boolean): () => void {
       travelling = false;
       if (footerSlot) delete footerSlot.dataset.waiting;
       footerSlot?.style.removeProperty("--gap");
-      lightEverything();
+      lightEverything(page);
     }
   }
 

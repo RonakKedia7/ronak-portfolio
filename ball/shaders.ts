@@ -17,6 +17,8 @@ const vec3 PINK = vec3(1.0, 0.243, 0.471);
 const vec3 LAMP = vec3(0.953, 0.957, 0.933);
 /* The last section is pink, so everything there turns to white light. */
 uniform float uPinkFrom;
+/* The light the ball leaves: pink, or gold on the jeweller's page. */
+uniform vec3 uLight;
 float white(float down) { return smoothstep(uPinkFrom - 1.0, uPinkFrom + 1.0, down); }
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 vec4 light(vec3 c) {
@@ -48,7 +50,7 @@ uniform float uCore;
 void main() {
   float d = clamp(1.0 - length(vAt), 0.0, 1.0);
   float soft = d * d;
-  vec3 c = mix(PINK, LAMP * 0.4, white(vDown)) * soft + vec3(0.9, 1.0, 0.78) * pow(d, 9.0) * uCore;
+  vec3 c = mix(mix(PINK, uLight, 0.45), LAMP * 0.4, white(vDown)) * soft + vec3(0.9, 1.0, 0.78) * pow(d, 9.0) * uCore;
   outColor = light(c * uStrength);
 }
 `;
@@ -149,7 +151,7 @@ in float vDown;
 void main() {
   float across = 1.0 - vLife.y * vLife.y;
   float fade = pow(1.0 - vLife.x, 1.7);
-  vec3 c = mix(PINK, LAMP, white(vDown)) * across * fade * 0.85;
+  vec3 c = mix(uLight, LAMP, white(vDown)) * across * fade * 0.85;
   c += vec3(1.0, 0.8, 0.88) * pow(max(across, 0.0), 5.0) * pow(1.0 - vLife.x, 5.0) * 0.5;
   outColor = light(c);
 }
@@ -164,7 +166,7 @@ void main() {
   float d = length(vAt);
   float at = mix(0.15, 0.9, 1.0 - pow(1.0 - uRipple, 2.5));
   float band = exp(-pow((d - at) / 0.07, 2.0)) + 0.35 * (1.0 - smoothstep(0.0, at, d));
-  vec3 c = mix(PINK, LAMP, white(vDown)) * band * pow(1.0 - uRipple, 1.6) * (1.0 - smoothstep(0.9, 1.0, d));
+  vec3 c = mix(uLight, LAMP, white(vDown)) * band * pow(1.0 - uRipple, 1.6) * (1.0 - smoothstep(0.9, 1.0, d));
   outColor = light(c);
 }
 `;

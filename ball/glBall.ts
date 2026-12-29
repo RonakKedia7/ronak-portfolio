@@ -122,7 +122,10 @@ function dustSeeds() {
   return data;
 }
 
-export function createGlBall(host: HTMLElement, onLost: () => void): BallRenderer {
+/** The colour of the light the ball leaves behind it. */
+const LIGHTS = { pink: [1, 0.243, 0.471], gold: [1, 0.72, 0.27] } as const;
+
+export function createGlBall(host: HTMLElement, onLost: () => void, light: keyof typeof LIGHTS = "pink"): BallRenderer {
   const canvas = document.createElement("canvas");
   canvas.className = "ball-canvas";
   canvas.setAttribute("aria-hidden", "true");
@@ -136,11 +139,12 @@ export function createGlBall(host: HTMLElement, onLost: () => void): BallRendere
 
   const view = { value: [1, 1] };
   const pinkFrom = { value: 1e6 };
+  const lightColour = { value: [...LIGHTS[light]] };
   const program = (vertex: string, fragment: string, uniforms: Record<string, { value: unknown }>) => {
     const made = new Program(gl, {
       vertex,
       fragment,
-      uniforms: { uView: view, uPinkFrom: pinkFrom, ...uniforms },
+      uniforms: { uView: view, uPinkFrom: pinkFrom, uLight: lightColour, ...uniforms },
       transparent: true,
       depthTest: false,
       depthWrite: false,

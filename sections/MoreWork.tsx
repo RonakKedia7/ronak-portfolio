@@ -18,11 +18,11 @@ export function MoreWork() {
         <BallStop at={0.7} className="bottom-0 right-[calc(var(--gutter)*-0.5-0.5rem)] w-4 md:hidden" />
         <article aria-labelledby="scorehive-title" data-ball-light className="panel">
           <h3 id="scorehive-title" className="panel-title">
-            ScoreHive <span className="tag">In progress</span>
+            ScoreHive
           </h3>
           <p>
-            A mobile cricket scorer I’m still building. It already handles
-            strike rotation, extras, wicket credit and a 20-step undo.
+            A mobile cricket scorer that handles strike rotation, extras,
+            wicket credit and a 20-step undo.
           </p>
           <p className="label">React Native, Expo, Zustand</p>
           <SmartLink href={projects.scorehive.code} className="text-link self-start font-semibold">

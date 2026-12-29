@@ -1,26 +1,48 @@
 import { BallStop } from "@/components/BallStop";
 import { Section } from "@/components/Section";
+import { playerCard } from "@/content/experience";
 
 export function About() {
   return (
     <Section id="about" className="step-1">
-      {/* A right-arm leg break: drifts right, dips, lands and turns left. */}
+      {/* A right-arm leg break: drifts right, dips, lands on the card and turns left. */}
       <BallStop at={0.42} className="top-[16%] right-[24%] w-14 max-md:top-[9.25rem] max-md:right-[14%] max-md:w-12" />
+      <BallStop at={0.5} className="top-[32%] right-[12%] w-14 max-md:hidden" />
       <BallStop at={0.5} className="top-[19rem] right-1 w-4 md:hidden" />
-      <BallStop at={0.55} className="bottom-28 right-1 w-4 md:hidden" />
-      <BallStop at={0.5} className="top-[30%] right-[14%] w-14 max-md:hidden" />
-      <BallStop at={0.62} hop={70} land className="top-[44%] right-[20%] w-14 max-md:hidden" />
-      <p className="lead read" data-ball-light>
-        I went to school in Kathmandu and now study computer science at NIT
-        Rourkela. I like owning a product from end to end.
+      <p className="about-statement read" data-ball-light>
+        I like taking a product all the way, from a blank page to something
+        people use.
       </p>
-      <div className="about-more">
-        <p className="read" data-ball-light>
-          For RKS Jewellers, a jeweller in Nepal, that meant building the shop,
-          the staff dashboard, the API behind them and the deployment.
-        </p>
-        <p className="read" data-ball-light>Away from the keyboard, I bat left-handed and bowl leg spin.</p>
+      <div className="about-body">
+        <div className="about-prose">
+          <p className="read" data-ball-light>
+            I work on every layer: the screens, the server behind them, the
+            database and the deployment. My favourite part comes once the easy
+            cases are done and only the awkward ones are left.
+          </p>
+          <p className="read" data-ball-light>
+            I learn new tools by building something real with them.
+          </p>
+        </div>
+        <div className="player-card" data-lit>
+          <BallStop at={0.62} land className="-left-7 bottom-full w-14 max-md:hidden" />
+          {/* Phones: small down the margin except for the bounce between the text and the card. */}
+          <BallStop at={0.6} className="-top-16 right-[calc(var(--gutter)*-0.5-0.5rem)] w-4 md:hidden" />
+          <BallStop at={0.6} land className="right-1 bottom-full w-10 md:hidden" />
+          <BallStop at={0.55} className="right-[calc(var(--gutter)*-0.5-0.5rem)] top-1 w-4 md:hidden" />
+          <dl>
+            {playerCard.map(({ label, value }) => (
+              <div key={label}>
+                <dt className="label">{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <BallStop at={0.62} className="top-10 right-[calc(41.6%+0.25rem)] w-10 max-lg:right-[calc(50%+0.75rem)] max-md:hidden" />
+        <BallStop at={0.6} className="right-[calc(41.6%+0.25rem)] bottom-0 w-10 max-lg:right-[calc(50%+0.75rem)] max-md:hidden" />
       </div>
+      <BallStop at={0.55} className="right-1 bottom-28 w-4 md:hidden" />
     </Section>
   );
 }

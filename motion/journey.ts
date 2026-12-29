@@ -53,9 +53,10 @@ export function createJourney(
   from: { scroll: number } & Placed,
   screen: { height: number; tallest: number },
   scenes: { ring: Ring | null; finish: Finish | null },
+  page: HTMLElement,
 ): Journey | null {
   const { ring, finish } = scenes;
-  const marks = [...document.querySelectorAll<HTMLElement>("[data-stop]")].filter((mark) => {
+  const marks = [...page.querySelectorAll<HTMLElement>("[data-stop]")].filter((mark) => {
     if (mark.dataset.scene === "ring") return ring !== null;
     if (mark.dataset.scene === "finish") return finish !== null;
     return mark.getClientRects().length > 0;
@@ -136,7 +137,7 @@ export function createJourney(
   return {
     start,
     end,
-    lighting: createLighting(marks, arrivals, screen.height),
+    lighting: createLighting(page, marks, arrivals, screen.height),
     landings,
     place,
     roll(scroll) {

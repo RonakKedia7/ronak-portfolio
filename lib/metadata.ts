@@ -7,6 +7,6 @@ export function pageMetadata(title: string, description: string, path: string): 
     title,
     description,
     alternates: { canonical: path },
-    openGraph: { type: "article", siteName: site.name, title: `${title} | ${site.name}`, description, url: path, locale: "en_IN" },
+    openGraph: { type: "article", siteName: site.title, title: `${title} | ${site.title}`, description, url: path, locale: "en_IN" },
   };
 }
