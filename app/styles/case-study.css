@@ -43,8 +43,14 @@
   aspect-ratio: 1;
 }
 
+/* The 3D ball fades in over the drawn one before that goes. */
 [data-ball="gl"] .case-ball .flat-ball {
   visibility: hidden;
+  transition: visibility 0s 0.6s;
+}
+
+.case[data-ball="gl"] ~ .ball-canvas {
+  animation: view-in 0.6s ease-out;
 }
 
 /* ---------- The picture ---------- */

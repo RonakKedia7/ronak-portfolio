@@ -18,7 +18,7 @@ type Key = Placed & {
   /** Movement per scrolled pixel, where the curve must arrive or leave exactly. */
   slope?: Placed;
 };
-export type Landing = Placed & { at: number };
+export type Landing = Placed & { at: number; mark: HTMLElement };
 
 export type Journey = {
   start: number;
@@ -96,7 +96,7 @@ export function createJourney(
     add({ x: box.left + box.width / 2, y, r: box.width / 2, at: Math.min(wanted, latest), hop: Number(mark.dataset.hop ?? 0) });
     const key = keys[keys.length - 1];
     arrivals.push(key.at);
-    if (mark.dataset.land !== undefined) landings.push(key);
+    if (mark.dataset.land !== undefined) landings.push({ ...key, mark });
   });
 
   const at = keys.map((key) => key.at);

@@ -51,7 +51,7 @@ export function createCaseRide(main: HTMLElement): () => void {
   const nowhere = { x: 0, y: -1e4 };
   const turn = new Float32Array(9);
 
-  const quality = createQuality((level) => (level >= 3 ? useDrawnBall() : renderer?.setLevel(level)));
+  const quality = createQuality((level) => (level >= 3 ? showDrawnBall() : renderer?.setLevel(level)));
 
   function measure() {
     // A page kept in the background has no size.
@@ -173,7 +173,7 @@ export function createCaseRide(main: HTMLElement): () => void {
   resized.observe(main);
   document.fonts.ready.then(() => alive && measure());
 
-  function useDrawnBall() {
+  function showDrawnBall() {
     renderer?.destroy();
     renderer = null;
     journey = null;
@@ -187,7 +187,7 @@ export function createCaseRide(main: HTMLElement): () => void {
     try {
       const { createGlBall } = await import("@/ball/glBall");
       if (!alive) return;
-      renderer = createGlBall(document.body, useDrawnBall, "gold");
+      renderer = createGlBall(document.body, showDrawnBall, "gold");
       travelled = window.scrollY;
       measure();
       renderer.warm();
@@ -195,6 +195,7 @@ export function createCaseRide(main: HTMLElement): () => void {
       main.dataset.ball = "gl";
     } catch {
       // No WebGL: the drawn ball stays where it is.
+      if (alive) showDrawnBall();
     }
   }
   whenQuiet(() => alive && void loadBall(), listeners.signal);

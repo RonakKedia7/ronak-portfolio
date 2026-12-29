@@ -31,7 +31,8 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${archivo.variable} ${martianMono.variable}`}>
+    // React drops the fade between pages unless the root is named here.
+    <html lang="en" suppressHydrationWarning style={{ viewTransitionName: "root" }} className={`${archivo.variable} ${martianMono.variable}`}>
       <body>{children}</body>
     </html>
   );

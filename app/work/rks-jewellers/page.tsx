@@ -88,10 +88,12 @@ export default function RksJewellers() {
           <div data-lit className="case-stage">
             <GoldRing layer="back" {...rings.wide} className="ring-wide max-md:hidden" />
             <GoldRing layer="back" {...rings.phone} className="md:hidden" />
-            <div className="rks-screens">
-              <Image src={rksHome} loading="eager" fetchPriority="high" alt="Home page with entrances for retail and wholesale customers" sizes="(min-width: 768px) 66vw, 1px" className="rks-wide" />
-              <Image src={rksPhone} loading="eager" fetchPriority="high" alt="The same home page on a phone" sizes="(min-width: 768px) 18vw, 60vw" className="rks-phone" />
-            </div>
+            <Morph name="rks-picture">
+              <div className="rks-screens">
+                <Image src={rksHome} loading="eager" fetchPriority="high" alt="Home page with entrances for retail and wholesale customers" sizes="(min-width: 768px) 66vw, 1px" className="rks-wide" />
+                <Image src={rksPhone} loading="eager" fetchPriority="high" alt="The same home page on a phone" sizes="(min-width: 768px) 18vw, 60vw" className="rks-phone" />
+              </div>
+            </Morph>
             <GoldRing layer="front" {...rings.wide} className="ring-wide max-md:hidden" />
             <GoldRing layer="front" {...rings.phone} className="md:hidden" />
             <BallStop at={0.5} className="top-[27%] left-[108%] w-14 max-md:top-[calc(28.5%-1rem)] max-md:left-[calc(116.5%-1rem)] max-md:w-8" />

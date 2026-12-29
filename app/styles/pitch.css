@@ -1,0 +1,139 @@
+/* ---------- Creases ----------
+   White lines between the sections, drawn in light from where the ball lands. */
+.section > .crease {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: clamp(2.75rem, 5.5vw, 5rem);
+  translate: 0 -76%;
+  pointer-events: none;
+}
+
+.section > .crease-end {
+  top: auto;
+  bottom: 0;
+  translate: none;
+}
+
+.crease-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  stroke: #2e3240;
+  stroke-width: 1.5px;
+}
+
+.crease-light {
+  stroke: #c9cbd0;
+  clip-path: circle(110% at var(--landed, 50%) 76%);
+  transition: clip-path 1.1s cubic-bezier(0.2, 0.6, 0.2, 1);
+}
+
+.crease[data-lit="false"] .crease-light {
+  clip-path: circle(0% at var(--landed, 50%) 76%);
+}
+
+.crease-ball {
+  bottom: 24%;
+  left: var(--landed, 50%);
+  width: 3.5rem;
+  translate: -50% 0;
+}
+
+/* ---------- Marks ----------
+   Pressed into the ground by a bounce, longer when the ball was quick. */
+.ball-stop[data-land]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: calc(105% * var(--skid, 1));
+  height: 24%;
+  translate: -50% -50%;
+  visibility: visible;
+  opacity: 0;
+  background: radial-gradient(closest-side, rgb(255 62 120 / 0.85), rgb(255 62 120 / 0.38) 45%, transparent);
+  transition: opacity 0.9s 0.12s;
+}
+
+.ball-stop[data-marked]::after {
+  opacity: 1;
+}
+
+/* ---------- The pitch map ---------- */
+.pitch {
+  display: none;
+}
+
+[data-pitch] .pitch {
+  display: grid;
+  gap: 1.25rem;
+  width: min(100%, 19rem);
+}
+
+.pitch svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  stroke: var(--color-night);
+  stroke-width: 2;
+}
+
+.pitch-ground {
+  fill: rgb(10 11 16 / 0.09);
+  stroke: none;
+}
+
+.pitch-stumps {
+  stroke-width: 3;
+}
+
+.pitch-bounces ellipse {
+  fill: var(--color-floodlight);
+  stroke: var(--color-night);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: scale 0.5s cubic-bezier(0.2, 1.5, 0.4, 1) calc(0.15s + var(--i) * 90ms);
+}
+
+.pitch[data-lit="false"] .pitch-bounces ellipse {
+  scale: 0;
+}
+
+.pitch-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 1rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.pitch[data-bounced] .pitch-empty,
+.pitch:not([data-bounced]) .pitch-full {
+  display: none;
+}
+
+/* ---------- The surname ---------- */
+.name-last {
+  margin-right: calc(2vw - var(--gutter));
+  font-size: clamp(2rem, 7.4vw, 9rem);
+  line-height: 0.76;
+  font-weight: 900;
+  font-stretch: 125%;
+  letter-spacing: -0.01em;
+}
+
+@media (max-width: 767px) {
+  .crease-ball {
+    width: 2.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crease-light,
+  .pitch-bounces ellipse {
+    transition: none;
+  }
+}

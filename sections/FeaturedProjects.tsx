@@ -2,6 +2,7 @@ import Image from "next/image";
 import { BallStop } from "@/components/BallStop";
 import { ButtonLink } from "@/components/ButtonLink";
 import { ChatPreview } from "@/components/ChatPreview";
+import { Crease } from "@/components/Crease";
 import { GoldRing, rings } from "@/components/GoldRing";
 import { Morph } from "@/components/Morph";
 import { Section } from "@/components/Section";
@@ -13,7 +14,7 @@ export function FeaturedProjects() {
   const { rks, vybe } = projects;
   return (
     <Section id="work" className="step-2">
-      <BallStop className="top-0 left-[58%] w-14 max-md:-top-6 max-md:w-12" />
+      <Crease />
 
       <article aria-labelledby="rks-title" className="rks" data-lit>
         {/* On large screens and upright phones the picture is held while the ball goes round it (motion/ring.ts). */}
@@ -23,10 +24,12 @@ export function FeaturedProjects() {
             <div className="rks-stage">
               <GoldRing layer="back" {...rings.wide} className="ring-wide max-md:hidden" />
               <GoldRing layer="back" {...rings.phone} className="md:hidden" />
-              <div className="rks-screens">
-                <Image src={rksHome} alt="RKS Jewellers home page with retail and wholesale entrances" sizes="(min-width: 768px) 66vw, 1px" className="rks-wide" />
-                <Image src={rksPhone} alt="RKS Jewellers home page on a phone" sizes="(min-width: 768px) 18vw, 60vw" className="rks-phone" />
-              </div>
+              <Morph name="rks-picture">
+                <div className="rks-screens">
+                  <Image src={rksHome} alt="RKS Jewellers home page with retail and wholesale entrances" sizes="(min-width: 768px) 66vw, 1px" className="rks-wide" />
+                  <Image src={rksPhone} alt="RKS Jewellers home page on a phone" sizes="(min-width: 768px) 18vw, 60vw" className="rks-phone" />
+                </div>
+              </Morph>
               <GoldRing layer="front" {...rings.wide} className="ring-wide max-md:hidden" />
               <GoldRing layer="front" {...rings.phone} className="md:hidden" />
               {/* The right-hand end of the ring, where the picture is not held in place. */}

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { BallStop } from "@/components/BallStop";
+import { Crease } from "@/components/Crease";
 import { Section } from "@/components/Section";
 import { SmartLink } from "@/components/SmartLink";
 import { achievements, education, roles, skills } from "@/content/experience";
@@ -7,11 +8,11 @@ import { achievements, education, roles, skills } from "@/content/experience";
 /** One bounce of the ball lands on the line above each group. */
 function Group({ title, hop, first, children }: { title: string; hop: number; first?: boolean; children: ReactNode }) {
   return (
-    <div className="group-row" data-lit>
+    <div className="group-row" data-lit data-vary="21 30 62 95">
       {first && <BallStop className="-top-32 left-[55%] w-12 max-md:left-auto max-md:right-0 max-md:w-9" />}
-      <BallStop at={0.58} hop={hop} land className="bottom-full left-[25%] w-12 max-md:hidden" />
+      <BallStop at={0.58} hop={hop} land className="bottom-full left-[var(--landed)] w-12 -translate-x-1/2 max-md:hidden" />
       {/* Phones: a full-size bounce on the line, then small down the margin beside the text. */}
-      <BallStop at={0.58} land className="right-1 bottom-full w-10 md:hidden" />
+      <BallStop at={0.58} land className="bottom-full left-[var(--landed)] w-10 -translate-x-1/2 md:hidden" />
       <BallStop at={0.52} className="top-14 right-[calc(var(--gutter)*-0.5-0.5rem)] w-4 md:hidden" />
       <BallStop at={0.52} hop={hop / 5} className="bottom-0 right-[calc(var(--gutter)*-0.5-0.5rem)] w-4 md:hidden" />
       <h3 className="group-title">{title}</h3>
@@ -23,6 +24,7 @@ function Group({ title, hop, first, children }: { title: string; hop: number; fi
 export function Experience() {
   return (
     <Section id="experience" className="step-4">
+      <Crease />
       <Group title="Experience" hop={150} first>
         <ul className="entries">
           {[...roles, education].map(({ title, place, dates, text }) => (
@@ -71,8 +73,8 @@ export function Experience() {
           ))}
         </dl>
       </Group>
-      {/* Clear of the text before it crosses into the last section. */}
-      <BallStop className="bottom-[clamp(2.5rem,6vw,6rem)] left-[29%] w-12 max-md:left-[60%] max-md:w-11" />
+      {/* Pitches once more before the last shot. */}
+      <Crease end at={0.7} />
     </Section>
   );
 }

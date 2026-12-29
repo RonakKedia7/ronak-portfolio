@@ -2,6 +2,7 @@ import { BallStop } from "@/components/BallStop";
 import { ButtonLink } from "@/components/ButtonLink";
 import { ContactForm } from "@/components/ContactForm";
 import { Footer } from "@/components/Footer";
+import { PitchMap } from "@/components/PitchMap";
 import { SectionHeading } from "@/components/Section";
 import { SmartLink } from "@/components/SmartLink";
 import { site } from "@/content/site";
@@ -42,6 +43,7 @@ export function Contact() {
       <div className="contact">
         <h3 className="form-intro">Or write to me here.</h3>
         <ContactForm />
+        <PitchMap />
         {/* Between the columns on wide screens, down the margin on phones. */}
         <BallStop at={0.6} className="bottom-8 left-[45%] w-14 max-lg:left-auto max-lg:right-[calc(var(--gutter)*-0.5-0.5rem)] max-lg:w-4" />
       </div>

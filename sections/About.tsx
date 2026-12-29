@@ -1,10 +1,12 @@
 import { BallStop } from "@/components/BallStop";
+import { Crease } from "@/components/Crease";
 import { Section } from "@/components/Section";
 import { playerCard } from "@/content/experience";
 
 export function About() {
   return (
     <Section id="about" className="step-1">
+      <Crease />
       {/* A right-arm leg break: drifts right, dips, lands on the card and turns left. */}
       <BallStop at={0.42} className="top-[16%] right-[24%] w-14 max-md:top-[9.25rem] max-md:right-[14%] max-md:w-12" />
       <BallStop at={0.5} className="top-[32%] right-[12%] w-14 max-md:hidden" />

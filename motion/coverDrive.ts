@@ -6,6 +6,7 @@ import { createJourney, type Journey, type Landing } from "./journey";
 import { lightEverything } from "./lighting";
 import { lightsOn } from "./lightsOn";
 import { chase, clamp, ease, mix } from "./math";
+import { createPitch, scatter, type Pitch } from "./pitch";
 import { createQuality } from "./quality";
 import { createRing, type Ring } from "./ring";
 import { screenHeight } from "./screen";
@@ -89,6 +90,7 @@ function start(el: Elements, calm: boolean): () => void {
   let journey: Journey | null = null;
   let ring: Ring | null = null;
   let finish: Finish | null = null;
+  let bounces: Pitch | null = null;
   /** The ring's lap where it plays by itself. */
   let lap: "before" | "playing" | "after" = "before";
   let travelled = 0;
@@ -149,6 +151,9 @@ function start(el: Elements, calm: boolean): () => void {
     finish?.stop();
     ring = finish = journey = null;
     if (!calm && renderer.kind === "gl") {
+      // Both can move things on the page, so they come before anything is measured.
+      page.dataset.pitch = "";
+      scatter(page);
       const radius = clamp(width * 0.019, 18, 34);
       ring = createRing(radius);
       finish = createFinish(radius, () => {
@@ -164,6 +169,7 @@ function start(el: Elements, calm: boolean): () => void {
     }
     renderer.setSix(finish && journey ? finish.contact : null);
     if (journey) {
+      bounces = createPitch(page, journey.landings);
       if (footerSlot) footerSlot.dataset.waiting = "";
       finish?.settle(window.scrollY >= finish.at);
       if (!travelling) {
@@ -172,6 +178,8 @@ function start(el: Elements, calm: boolean): () => void {
       }
     } else {
       clearScenes();
+      bounces = null;
+      delete page.dataset.pitch;
       travelling = false;
       if (footerSlot) delete footerSlot.dataset.waiting;
       footerSlot?.style.removeProperty("--gap");
@@ -429,8 +437,12 @@ function start(el: Elements, calm: boolean): () => void {
         }
       }
       if (Math.abs(travelled - from) < height * 0.3) {
-        const crossed = journey.landings.find(({ at }) => at > Math.min(from, travelled) && at <= Math.max(from, travelled));
-        if (crossed) bounce(crossed);
+        const speed = Math.abs(travelled - from) / (height * Math.max(dt, 0.001));
+        for (const landing of journey.landings) {
+          if (landing.at <= Math.min(from, travelled) || landing.at > Math.max(from, travelled)) continue;
+          bounce(landing);
+          bounces?.add(landing, speed);
+        }
       }
     }
     if (!travelling) lap = "before";
@@ -674,6 +686,7 @@ function start(el: Elements, calm: boolean): () => void {
     gsap.killTweensOf([press, spread]);
     finish?.stop();
     clearScenes();
+    delete page.dataset.pitch;
     rest();
     renderer.destroy();
     stats?.remove();

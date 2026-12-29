@@ -15,6 +15,10 @@ export function Footer() {
       <a href="#home" className="text-link">
         Back to top
       </a>
+      <p className="sr-only">Ronak Kedia</p>
+      <p aria-hidden="true" className="name-last">
+        KEDIA
+      </p>
     </footer>
   );
 }

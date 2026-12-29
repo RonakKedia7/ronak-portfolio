@@ -3,6 +3,7 @@
 @import "./styles/case-study.css";
 @import "./styles/scenes.css";
 @import "./styles/lost.css";
+@import "./styles/pitch.css";
 @import "./styles/phone.css";
 
 @theme {
@@ -661,11 +662,14 @@ main:focus {
   margin-top: auto;
   padding-top: clamp(5rem, 9vw, 8rem);
   display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: clamp(1rem, 2.5vw, 2rem);
+  align-items: start;
   justify-items: start;
 }
 
 .name-final {
+  grid-column: 1 / -1;
   width: 100vw;
   margin-left: calc(var(--gutter) * -1);
   font-size: 20vw;
