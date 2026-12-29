@@ -1,0 +1,28 @@
+/** Every timing in the cover drive. Durations are in seconds. */
+export const drive = {
+  /** Share of the pinned scroll used by the ball leaving the name. */
+  approachScroll: 0.62,
+  /** How quickly the ball catches up with the scroll position. Higher is tighter. */
+  follow: 13,
+  /** The arc of light, end to end, and the moment its leading edge meets the ball. */
+  swing: 0.35,
+  contact: 0.16,
+  flight: 0.62,
+  flash: 0.7,
+  dust: 0.9,
+  arcFade: 0.6,
+  /** Letters squeeze on impact, then spring back. */
+  squeeze: 0.07,
+  spring: 0.7,
+  wash: 0.85,
+  /** Rewinding, when the visitor scrolls back up. */
+  rewind: 1.7,
+} as const;
+
+/** Letter width axis: at rest, and at the moment of impact. */
+export const letterWidth = { rest: 125, impact: 98 } as const;
+
+export const pointer = { turn: 0.75, follow: 6 } as const;
+
+/** Trail length in seconds for each quality level, best first. */
+export const trailSeconds = [0.3, 0.3, 0.16] as const;

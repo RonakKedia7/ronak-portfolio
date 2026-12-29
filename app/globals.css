@@ -1,0 +1,199 @@
+@import "tailwindcss";
+
+@theme {
+  --color-night: #0a0b10;
+  --color-dusk: #101219;
+  --color-stand: #14161e;
+  --color-floodlight: #f3f4ee;
+  --color-haze: #9295a3;
+  --color-ball: #ff3e78;
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  background: var(--color-night);
+  color: var(--color-floodlight);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  overflow-x: clip;
+}
+
+/* ---------- Hero ----------
+   The track is taller than the screen; the stage sticks inside it.
+   Scrolling stays native: nothing is pinned or moved by script. */
+.hero-track {
+  height: 200svh;
+}
+
+.hero-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: clip;
+  background: var(--color-night);
+  --name-size: min(20vw, 46svh);
+}
+
+.hero-beams {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Grows out of the strike and ends as the next section's background. */
+.hero-wash {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 300vmax;
+  height: 300vmax;
+  margin: -150vmax 0 0 -150vmax;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--color-dusk) 82%, transparent);
+  transform: scale(0);
+}
+
+.hero-copy {
+  position: absolute;
+  inset: 0;
+  padding: clamp(5.5rem, 17.3svh, 10rem) 3.5rem 0;
+  display: grid;
+  grid-template-columns: minmax(0, 47.5rem) minmax(0, 20rem);
+  justify-content: space-between;
+  align-items: start;
+  gap: 3rem;
+}
+
+.hero-statement {
+  font-size: clamp(1.4rem, min(3.2vw, 5.2svh), 3.4rem);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+  font-stretch: 108%;
+  text-wrap: pretty;
+}
+
+/* ---------- The name ----------
+   Lit from wherever the ball is. The scene sets --lx, --ly and --reach. */
+.name {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 68.8%;
+  font-size: var(--name-size);
+  --cap: 0.694em;
+  --lx: 1.36em;
+  --ly: 0.38em;
+  --reach: 3.24em;
+  --wdth: 125;
+}
+
+.name-word {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 4.76em;
+  height: var(--cap);
+  margin: calc(var(--cap) / -2) auto 0;
+  /* Room so the clipped background never shaves a letter's edge. */
+  padding: 0.04em 0.03em;
+  box-sizing: content-box;
+  translate: 0 -0.04em;
+  font-weight: 900;
+  font-variation-settings: "wdth" var(--wdth);
+  letter-spacing: -0.035em;
+  line-height: var(--cap);
+  color: transparent;
+  background: radial-gradient(
+    circle var(--reach) at var(--lx) var(--ly),
+    #fff 0%,
+    #f3f4ee 22%,
+    #b9bbc2 48%,
+    #6e717e 74%,
+    #454854 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  contain: layout;
+}
+
+.name-reflection {
+  margin-top: 0.04em;
+  scale: 1 -1;
+  opacity: 0.2;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(transparent 15%, #000);
+  mask-image: linear-gradient(transparent 15%, #000);
+}
+
+.ball-slot {
+  position: relative;
+  flex: none;
+  width: 0.722em;
+  height: 0.722em;
+  letter-spacing: 0;
+}
+
+.ball-slot::before {
+  content: "";
+  position: absolute;
+  inset: 0.5%;
+  border-radius: 50%;
+  border: max(1px, 0.007em) dashed #6e717e;
+  opacity: var(--gap, 0);
+}
+
+.flat-ball {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+[data-ball="gl"] .flat-ball {
+  visibility: hidden;
+}
+
+.ball-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+
+/* Reduced motion: the canvas belongs to the hero and scrolls away with it. */
+.hero-stage .ball-canvas {
+  position: absolute;
+}
+
+@media (max-width: 767px) {
+  .hero-track {
+    height: 150svh;
+  }
+  .hero-copy {
+    display: block;
+    padding: clamp(4.5rem, 13svh, 7rem) 1.25rem 0;
+  }
+  .hero-statement {
+    font-size: clamp(1.6rem, min(9vw, 4.6svh), 2.6rem);
+    line-height: 1.12;
+  }
+  .hero-copy p + p {
+    margin-top: 1.25rem;
+  }
+  .name {
+    top: 75.5%;
+  }
+}
+
+/* Reduced motion: the ball stays in the name and the page scrolls normally. */
+@media (prefers-reduced-motion: reduce) {
+  .hero-track {
+    height: 100svh;
+  }
+}
