@@ -1,0 +1,91 @@
+/* ---------- The mouse pointer ----------
+   A dot, drawn by the browser itself, inside a ring of stitches (motion/effects/pointer.ts). */
+.pointer {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  :root {
+    cursor: url("../assets/cursors/light.png") 12 12, auto;
+    cursor: image-set(url("../assets/cursors/light.png") 1x, url("../assets/cursors/light@2x.png") 2x) 12 12, auto;
+  }
+
+  :root[data-pointer="dark"] {
+    cursor: url("../assets/cursors/dark.png") 12 12, auto;
+    cursor: image-set(url("../assets/cursors/dark.png") 1x, url("../assets/cursors/dark@2x.png") 2x) 12 12, auto;
+  }
+
+  /* Everything that can be pressed keeps the dot; the ring shows that it can. Text fields keep the text cursor. */
+  :is(a, button, label, [role="button"], input[type="range"], input[type="radio"]) {
+    cursor: inherit !important;
+  }
+
+  .pointer {
+    --seam: var(--color-floodlight);
+    --edge: rgb(10 11 16 / 0.22);
+    position: fixed;
+    left: -1rem;
+    top: -1rem;
+    z-index: 60;
+    display: block;
+    width: 2rem;
+    height: 2rem;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s;
+    will-change: transform;
+    view-transition-name: pointer;
+  }
+
+  ::view-transition-group(pointer) {
+    z-index: 2;
+  }
+
+  .pointer[data-shown="true"] {
+    opacity: 1;
+  }
+
+  .pointer svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .pointer circle {
+    stroke: var(--seam);
+    stroke-width: 1;
+    transition: stroke 0.2s;
+  }
+
+  .pointer .pointer-stitches {
+    stroke-width: 2.1;
+    stroke-dasharray: 0.3 0.7;
+  }
+
+  /* So the ring also shows on pictures of its own colour. */
+  .pointer .pointer-edge {
+    stroke: var(--edge);
+    stroke-width: 7.4;
+  }
+
+  /* Over a link the ring only colours what is darker than itself, so light words stay on top of it. */
+  .pointer[data-over="link"] {
+    --seam: var(--color-ball);
+    --edge: transparent;
+    mix-blend-mode: lighten;
+  }
+
+  /* Dark writing means a pink or gold page. */
+  [data-pointer="dark"] .pointer {
+    --seam: var(--color-night);
+    --edge: transparent;
+  }
+
+  /* Dark words, on a pink or gold page or a filled button: the ring shades the colour around them. */
+  [data-pointer="dark"] .pointer[data-over="link"],
+  .pointer.pointer[data-over="button"] {
+    --seam: rgb(120 120 120);
+    --edge: transparent;
+    mix-blend-mode: multiply;
+  }
+}

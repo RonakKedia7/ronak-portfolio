@@ -1,0 +1,743 @@
+@import "tailwindcss" source("..");
+@import "./sections.css";
+@import "./case-study.css";
+@import "./scenes.css";
+@import "./lost.css";
+@import "./pitch.css";
+@import "./pointer.css";
+@import "./phone.css";
+
+@theme {
+  --color-night: #0a0b10;
+  --color-dusk: #101219;
+  --color-stand: #14161e;
+  /* The page gains a little light with every ball. */
+  --color-step-2: #13151d;
+  --color-step-3: #171a23;
+  --color-step-4: #1b1e29;
+  --color-floodlight: #f3f4ee;
+  --color-haze: #9295a3;
+  --color-ball: #ff3e78;
+  --color-gold: #d9a441;
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-martian-mono), ui-monospace, monospace;
+}
+
+:root {
+  /* Every left and right edge except the name, which runs the full width. */
+  --gutter: clamp(1.25rem, 4vw, 7rem);
+  --ink: var(--color-floodlight);
+  --logo-ball: var(--color-ball);
+  --quick: 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Where the ball is, for whatever it lights (motion/effects/lighting.ts). Not inherited,
+   so moving the ball never restyles everything inside a lit area. */
+@property --bx {
+  syntax: "*";
+  inherits: false;
+}
+@property --by {
+  syntax: "*";
+  inherits: false;
+}
+@property --near {
+  syntax: "*";
+  inherits: false;
+}
+
+html {
+  background: var(--color-night);
+  color: var(--color-floodlight);
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: rgb(255 62 120 / 0.25);
+}
+
+/* Seen when a phone's page is pulled past its end, and behind its toolbars. */
+html[data-flood="on"] {
+  background: var(--color-ball);
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  overflow-x: clip;
+}
+
+/* Still grain, so the dark areas do not show bands. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  background: url("../assets/textures/grain.png");
+}
+
+main:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus, var(--color-ball));
+  outline-offset: 4px;
+}
+
+/* ---------- Hero ----------
+   The track is taller than the screen; the stage sticks inside it.
+   Scrolling stays native: nothing is pinned or moved by script.
+   The stage is as tall as the screen with a phone's toolbars hidden (lvh), and
+   what it holds is placed for the screen with them showing (svh). */
+.hero-track {
+  height: calc(100lvh + 100svh);
+}
+
+.hero-stage {
+  position: sticky;
+  top: 0;
+  height: 100lvh;
+  overflow: clip;
+  background: var(--color-night);
+  --name-size: min(20vw, 46svh);
+}
+
+.hero-beams {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Grows out of the strike and ends as the next section's background. It is drawn
+   once at a fifth of its final size and enlarged, which phones find much easier. */
+.hero-wash {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 60vmax;
+  height: 60vmax;
+  margin: -30vmax 0 0 -30vmax;
+  will-change: transform;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--color-dusk) 82%, transparent);
+  transform: scale(0);
+}
+
+.hero-copy {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100svh;
+  padding: clamp(5.5rem, 17.3svh, 10rem) var(--gutter) 0;
+  display: grid;
+  grid-template-columns: minmax(0, 47.5rem) minmax(0, 20rem);
+  justify-content: space-between;
+  align-items: start;
+  gap: 3rem;
+  /* Faded by the scroll, so it is kept apart from the letters. */
+  will-change: opacity;
+}
+
+.hero-statement {
+  font-size: clamp(1.4rem, min(3.2vw, 5.2svh), 3.4rem);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+  font-stretch: 108%;
+  text-wrap: pretty;
+}
+
+/* ---------- The name ----------
+   Lit from wherever the ball is (motion/effects/nameLight.ts). */
+.name {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 68.8svh;
+  font-size: var(--name-size);
+  --cap: 0.694em;
+  --wdth: 125;
+}
+
+.lit-name {
+  position: relative;
+  display: block;
+  width: 4.82em;
+  height: calc(var(--cap) + 0.08em);
+  margin: calc(var(--cap) / -2) auto 0;
+  translate: 0 -0.04em;
+  color: #454854;
+}
+
+.name-word {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 4.76em;
+  height: var(--cap);
+  margin: 0 auto;
+  /* Room so a clipped background (the 404 page) never shaves a letter's edge. */
+  padding: 0.04em 0.03em;
+  box-sizing: content-box;
+  font-weight: 900;
+  font-variation-settings: "wdth" var(--wdth);
+  letter-spacing: -0.035em;
+  line-height: var(--cap);
+  contain: layout;
+}
+
+/* The light is far larger than the letters, so what falls outside them is cut off. */
+.name-light-frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* A soft round window, 1em in radius before it is scaled. Its first place is the ball in the O. */
+.name-light {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2em;
+  height: 2em;
+  transform-origin: 0 0;
+  transform: translate(-1.88em, -2.86em) scale(3.24);
+  will-change: transform;
+  -webkit-mask-image: radial-gradient(closest-side, #000, rgb(0 0 0 / 0.93) 22%, rgb(0 0 0 / 0.63) 48%, rgb(0 0 0 / 0.23) 74%, transparent);
+  mask-image: radial-gradient(closest-side, #000, rgb(0 0 0 / 0.93) 22%, rgb(0 0 0 / 0.63) 48%, rgb(0 0 0 / 0.23) 74%, transparent);
+}
+
+.name-light-letters {
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: #fff;
+  transform-origin: 0 0;
+  transform: scale(0.308642) translate(1.88em, 2.86em);
+  will-change: transform;
+}
+
+.name-reflection {
+  margin-top: 0.04em;
+  scale: 1 -1;
+  opacity: 0.2;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(transparent 15%, #000);
+  mask-image: linear-gradient(transparent 15%, #000);
+}
+
+.ball-slot {
+  position: relative;
+  flex: none;
+  width: 0.722em;
+  height: 0.722em;
+  letter-spacing: 0;
+}
+
+.ball-slot::before {
+  content: "";
+  position: absolute;
+  inset: 0.5%;
+  border-radius: 50%;
+  border: max(1px, 0.007em) dashed #6e717e;
+  opacity: var(--gap, 0);
+}
+
+/* The name only: fading it must not redraw the letters. */
+.name .ball-slot::before {
+  will-change: opacity;
+}
+
+.name-light .ball-slot::before,
+.name-reflection .ball-slot::before {
+  display: none;
+}
+
+.flat-ball {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+[data-ball="gl"] .flat-ball {
+  visibility: hidden;
+}
+
+.ball-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+
+/* While the ball passes in front of a picture. Still under the header. */
+.ball-canvas-front {
+  z-index: 12;
+}
+
+/* Reduced motion: the canvas belongs to the hero and scrolls away with it. */
+.hero-stage .ball-canvas {
+  position: absolute;
+}
+
+@media (max-width: 767px) {
+  .hero-track {
+    height: calc(100lvh + 50svh);
+  }
+  .hero-copy {
+    display: block;
+    padding: clamp(5rem, 13svh, 7rem) var(--gutter) 0;
+  }
+  .hero-statement {
+    font-size: clamp(1.6rem, min(9vw, 4.6svh), 2.6rem);
+    line-height: 1.12;
+  }
+  .hero-copy > div {
+    margin-top: 1.25rem;
+  }
+  .name {
+    top: 75.5svh;
+  }
+}
+
+/* A phone on its side: smaller type in two columns, clear of the name. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .hero-stage {
+    --name-size: min(17vw, 40svh);
+  }
+  .hero-copy {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    padding-top: 5rem;
+  }
+  .hero-copy > div {
+    margin-top: 0;
+  }
+  .hero-copy p {
+    line-height: 1.35;
+  }
+  .hero-statement {
+    font-size: 1.35rem;
+  }
+  .hero-copy p:not(.hero-statement) {
+    font-size: 0.9375rem;
+  }
+  .hero-copy .button {
+    height: 2.75rem;
+  }
+  .name {
+    top: 82svh;
+  }
+}
+
+/* Reduced motion: the ball stays in the name and the page scrolls normally. */
+@media (prefers-reduced-motion: reduce) {
+  .hero-track,
+  .hero-stage {
+    height: 100svh;
+  }
+}
+
+/* ---------- Text ---------- */
+.label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.6;
+  color: var(--label, var(--color-haze));
+}
+
+.section-heading {
+  max-width: 14ch;
+  font-size: clamp(2.5rem, 6.2vw, 7.5rem);
+  line-height: 1.03;
+  letter-spacing: -0.025em;
+  font-weight: 750;
+  font-stretch: 118%;
+  text-wrap: balance;
+}
+
+.lead {
+  margin-top: clamp(1.75rem, 3.5vw, 3rem);
+  max-width: 36ch;
+  font-size: clamp(1.3rem, 2vw, 1.75rem);
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+
+.text-link {
+  display: inline-block;
+  padding-block: 0.625rem;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.35em;
+}
+
+/* ---------- Sections ----------
+   The page gains a little light with every ball, then floods pink. */
+.section {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  padding: clamp(7rem, 13vw, 12rem) var(--gutter);
+  background: linear-gradient(var(--from, var(--to)), var(--to) 45svh);
+  color: var(--ink);
+  --to: var(--color-night);
+}
+
+.section-number {
+  margin-bottom: 1.5rem;
+}
+
+.step-1 {
+  --to: var(--color-dusk);
+}
+.step-2 {
+  --from: var(--color-dusk);
+  --to: var(--color-step-2);
+}
+.step-3 {
+  --from: var(--color-step-2);
+  --to: var(--color-step-3);
+}
+.step-4 {
+  --from: var(--color-step-3);
+  --to: var(--color-step-4);
+}
+
+/* Everything written on pink is Night; Floodlight would be too faint. */
+.on-pink {
+  --to: var(--color-ball);
+  --ink: var(--color-night);
+  --label: var(--color-night);
+  --focus: var(--color-night);
+  padding-bottom: clamp(1.25rem, 3vw, 2.5rem);
+}
+
+.on-pink ::selection {
+  background: var(--color-night);
+  color: var(--color-floodlight);
+}
+
+/* ---------- Buttons ----------
+   On hover the fill arrives from the side the pointer crossed. */
+.button {
+  --fill: var(--ink);
+  --text: var(--color-night);
+  --hover-fill: var(--color-ball);
+  --hover-text: var(--color-night);
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 3.25rem;
+  padding-inline: 1.6rem;
+  background: var(--fill);
+  color: var(--text);
+  font-weight: 600;
+  white-space: nowrap;
+  transition: color var(--quick);
+}
+
+.button-outline {
+  --fill: transparent;
+  --text: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--edge, var(--color-haze));
+}
+
+.button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--hover-fill);
+  scale: 0 1;
+  transform-origin: var(--from, left);
+  transition: scale var(--quick);
+}
+
+.on-pink .button {
+  --text: var(--color-floodlight);
+  --hover-fill: var(--color-floodlight);
+  --edge: var(--color-night);
+}
+
+.on-pink .button-outline {
+  --text: var(--color-night);
+}
+
+@media (hover: hover) {
+  .button:hover {
+    color: var(--hover-text);
+  }
+  .button:hover::before {
+    scale: 1 1;
+  }
+  .text-link:hover {
+    text-decoration-color: var(--focus, var(--color-ball));
+    text-decoration-thickness: 4px;
+  }
+}
+
+/* ---------- Header ---------- */
+.skip-link {
+  position: fixed;
+  left: var(--gutter);
+  top: 0.75rem;
+  z-index: 50;
+  padding: 0.75rem 1.25rem;
+  background: var(--color-floodlight);
+  color: var(--color-night);
+  font-weight: 600;
+}
+
+.skip-link:not(:focus) {
+  translate: 0 -200%;
+}
+
+.header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 4.5rem;
+  padding-inline: var(--gutter);
+  color: var(--ink);
+  background: transparent;
+  transition:
+    background-color var(--quick),
+    color var(--quick);
+}
+
+/* The bar takes the colour of the section behind it, so it never reads as a stripe. */
+.header[data-behind="none"] {
+  background: var(--color-night);
+}
+.header[data-behind="about"] {
+  background: var(--color-dusk);
+}
+.header[data-behind="work"] {
+  background: var(--color-step-2);
+}
+.header[data-behind="more-work"] {
+  background: var(--color-step-3);
+}
+.header[data-behind="experience"] {
+  background: var(--color-step-4);
+}
+
+.header[data-behind="contact"] {
+  --ink: var(--color-night);
+  --focus: var(--color-night);
+  --logo-ball: var(--color-floodlight);
+  background: var(--color-ball);
+}
+
+.logo {
+  display: flex;
+  align-items: baseline;
+  gap: 0.09em;
+  font-size: 1.75rem;
+  line-height: 1;
+  font-weight: 900;
+  font-stretch: 125%;
+  letter-spacing: -0.035em;
+}
+
+.logo svg {
+  width: 0.32em;
+  height: 0.32em;
+}
+
+.header-nav {
+  display: none;
+  gap: 2rem;
+  margin-right: -0.25rem;
+}
+
+.header-link {
+  padding: 0.625rem 0.25rem;
+  background: linear-gradient(currentColor, currentColor) 0.25rem calc(100% - 0.25rem) / 0 2px no-repeat;
+  transition: background-size var(--quick);
+}
+
+.header-link[aria-current] {
+  background-size: calc(100% - 0.5rem) 2px;
+}
+
+.header-phone {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-right: -0.625rem;
+}
+
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .header-link:hover {
+    background-size: calc(100% - 0.5rem) 2px;
+  }
+}
+
+@media (min-width: 768px) {
+  .header {
+    height: 5.5rem;
+  }
+  .header-nav {
+    display: flex;
+  }
+  .header-phone {
+    display: none;
+  }
+}
+
+/* The menu needs script; without it, phones get the plain links. */
+@media (scripting: none) and (max-width: 767px) {
+  .header-nav {
+    display: flex;
+    gap: 1rem;
+    font-size: 0.9375rem;
+  }
+  .header-phone {
+    display: none;
+  }
+}
+
+/* ---------- Over indicator ---------- */
+.over {
+  display: none;
+  position: fixed;
+  right: 0;
+  top: 46%;
+  translate: 0 -50%;
+  z-index: 20;
+}
+
+@media (min-width: 1024px) {
+  .over {
+    display: block;
+  }
+}
+
+.over a {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--gutter);
+  height: 1.875rem;
+  outline-offset: -4px;
+}
+
+.over-dot {
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 2px solid var(--color-haze);
+  border-radius: 50%;
+  transition:
+    background-color var(--quick),
+    border-color var(--quick);
+}
+
+.over a[data-bowled="true"] .over-dot {
+  border-color: var(--color-ball);
+  background: var(--color-ball);
+}
+
+.over[data-tone="pink"] {
+  --focus: var(--color-night);
+}
+
+.over[data-tone="pink"] a .over-dot {
+  border-color: var(--color-night);
+  background: var(--color-night);
+}
+
+.over-name {
+  position: absolute;
+  right: 100%;
+  padding: 0.25rem 0.625rem;
+  background: var(--color-night);
+  color: var(--color-floodlight);
+  font-size: 0.875rem;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--quick);
+}
+
+.over a:focus-visible .over-name {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .over a:hover .over-name {
+    opacity: 1;
+  }
+}
+
+/* Tablets: room for a finger on every dot. */
+@media (pointer: coarse) {
+  .over a {
+    width: max(var(--gutter), 2.75rem);
+    height: 2.75rem;
+  }
+}
+
+/* ---------- Footer ---------- */
+.footer {
+  margin-top: auto;
+  padding-top: clamp(5rem, 9vw, 8rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: clamp(1rem, 2.5vw, 2rem);
+  align-items: start;
+  justify-items: start;
+}
+
+.name-final {
+  grid-column: 1 / -1;
+  width: 100vw;
+  margin-left: calc(var(--gutter) * -1);
+  font-size: 20vw;
+  --cap: 0.694em;
+  --wdth: 125;
+}
+
+/* Above the empty part of the letters' line. */
+.footer > .text-link {
+  position: relative;
+  z-index: 1;
+}
+
+/* The gap waits for the travelling ball; without it, the drawn ball is already home. */
+.name-final .ball-slot::before {
+  border-color: var(--color-night);
+}
+
+.name-final [data-waiting] .flat-ball {
+  visibility: hidden;
+}
+
+.name-final .name-word {
+  color: var(--color-night);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --quick: 0.01s;
+  }
+}
