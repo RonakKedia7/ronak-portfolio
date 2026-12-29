@@ -89,8 +89,8 @@ export default function RksJewellers() {
             <GoldRing layer="back" {...rings.wide} className="ring-wide max-md:hidden" />
             <GoldRing layer="back" {...rings.phone} className="md:hidden" />
             <div className="rks-screens">
-              <Image src={rksHome} alt="Home page with entrances for retail and wholesale customers" sizes="(min-width: 768px) 66vw, 1px" className="rks-wide" />
-              <Image src={rksPhone} alt="The same home page on a phone" sizes="(min-width: 768px) 18vw, 60vw" className="rks-phone" />
+              <Image src={rksHome} loading="eager" fetchPriority="high" alt="Home page with entrances for retail and wholesale customers" sizes="(min-width: 768px) 66vw, 1px" className="rks-wide" />
+              <Image src={rksPhone} loading="eager" fetchPriority="high" alt="The same home page on a phone" sizes="(min-width: 768px) 18vw, 60vw" className="rks-phone" />
             </div>
             <GoldRing layer="front" {...rings.wide} className="ring-wide max-md:hidden" />
             <GoldRing layer="front" {...rings.phone} className="md:hidden" />

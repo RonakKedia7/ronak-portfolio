@@ -12,6 +12,7 @@ import { screenHeight } from "./screen";
 import { drive, letterWidth, pointer, ripple, trailSeconds, travel } from "./settings";
 import { createStats } from "./stats";
 import { ballTurn } from "./turn";
+import { whenQuiet } from "./whenQuiet";
 
 /** The ball is drawn in the coordinates of the scene that holds it. */
 type Space = "hero" | "page" | "ring" | "six";
@@ -549,9 +550,8 @@ function start(el: Elements, calm: boolean): () => void {
       stage.dataset.ball = "flat";
     }
   }
-  const whenIdle = window.requestIdleCallback ?? ((run: () => void) => window.setTimeout(run, 200));
   if (params.get("ball") === "flat") stage.dataset.ball = "flat";
-  else whenIdle(() => void loadBall());
+  else whenQuiet(() => alive && void loadBall(), listeners.signal);
 
   return () => {
     alive = false;

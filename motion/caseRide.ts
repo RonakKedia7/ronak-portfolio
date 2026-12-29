@@ -8,6 +8,7 @@ import { screenHeight } from "./screen";
 import { pointer, ripple, trailSeconds, travel } from "./settings";
 import { createStats } from "./stats";
 import { ballTurn } from "./turn";
+import { whenQuiet } from "./whenQuiet";
 
 /** How long gold takes to spread before the ball turns white on it. */
 const GILDED_AFTER = 0.2;
@@ -196,7 +197,7 @@ export function createCaseRide(main: HTMLElement): () => void {
       // No WebGL: the drawn ball stays where it is.
     }
   }
-  void loadBall();
+  whenQuiet(() => alive && void loadBall(), listeners.signal);
 
   return () => {
     alive = false;
