@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { ButtonLink } from "@/components/ButtonLink";
 import { FlatBall } from "@/components/FlatBall";
+import { NameWord } from "@/components/NameWord";
+import { site } from "@/content/site";
 import { createCoverDrive } from "@/motion/coverDrive";
 
 export function Hero() {
@@ -28,7 +31,7 @@ export function Hero() {
   );
 
   return (
-    <section ref={track} id="home" className="hero-track">
+    <section ref={track} id="home" data-section className="hero-track">
       <div ref={stage} className="hero-stage">
         <svg aria-hidden="true" className="hero-beams" viewBox="0 0 100 100" preserveAspectRatio="none">
           <defs>
@@ -44,22 +47,10 @@ export function Hero() {
 
         <h1 ref={name} className="name">
           <span className="sr-only">Ronak Kedia</span>
-          <span ref={word} aria-hidden="true" className="name-word">
-            <span>R</span>
-            <span ref={slot} className="ball-slot">
-              <FlatBall />
-            </span>
-            <span>N</span>
-            <span>A</span>
-            <span>K</span>
-          </span>
-          <span aria-hidden="true" className="name-word name-reflection">
-            <span>R</span>
-            <span className="ball-slot" />
-            <span>N</span>
-            <span>A</span>
-            <span>K</span>
-          </span>
+          <NameWord ref={word} slotRef={slot}>
+            <FlatBall halo />
+          </NameWord>
+          <NameWord className="name-reflection" />
         </h1>
 
         <div ref={copy} className="hero-copy">
@@ -67,10 +58,18 @@ export function Hero() {
             Full-stack developer. I like the problems where the rules get
             complicated.
           </p>
-          <p className="text-[1.0625rem] leading-relaxed md:text-lg">
-            Computer Science and Engineering, NIT Rourkela, class of 2029. Open
-            to internships and freelance work.
-          </p>
+          <div>
+            <p className="text-[1.0625rem] leading-relaxed md:text-lg">
+              Computer Science and Engineering, NIT Rourkela, class of 2029.
+              Open to internships and freelance work.
+            </p>
+            <div className="mt-6 flex gap-3 max-md:*:flex-1">
+              <ButtonLink href="#work">View work</ButtonLink>
+              <ButtonLink href={site.resume} outline>
+                Resume
+              </ButtonLink>
+            </div>
+          </div>
         </div>
       </div>
     </section>

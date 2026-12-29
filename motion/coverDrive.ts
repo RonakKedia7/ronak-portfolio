@@ -194,7 +194,9 @@ function start(el: Elements, calm: boolean): () => void {
       name.style.setProperty("--wdth", String(letters));
     }
 
-    copy.style.opacity = (1 - ease(clamp(approach / 0.3))).toFixed(3);
+    const shown = 1 - ease(clamp(approach / 0.3));
+    copy.style.opacity = shown.toFixed(3);
+    copy.style.pointerEvents = shown < 0.5 ? "none" : "";
     wash.style.transform = `translate(${contact.x}px, ${contact.y}px) scale(${hit.wash.toFixed(4)})`;
   }
 
@@ -309,6 +311,15 @@ function start(el: Elements, calm: boolean): () => void {
   };
   window.addEventListener("pointerup", release, listen);
   window.addEventListener("pointercancel", release, listen);
+
+  // Tabbing back into the faded introduction brings the top of the page back.
+  copy.addEventListener(
+    "focusin",
+    (event) => {
+      if (approach > 0.05 && (event.target as Element).matches(":focus-visible")) window.scrollTo(0, 0);
+    },
+    listen,
+  );
 
   const resized = new ResizeObserver(remeasure);
   resized.observe(stage);

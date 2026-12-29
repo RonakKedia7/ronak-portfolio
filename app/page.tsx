@@ -1,21 +1,44 @@
+import type { Metadata } from "next";
+import { Header } from "@/components/Header";
+import { OverIndicator } from "@/components/OverIndicator";
+import { site } from "@/content/site";
+import { siteUrl } from "@/lib/deployment";
+import { About } from "@/sections/About";
+import { Contact } from "@/sections/Contact";
+import { Experience } from "@/sections/Experience";
+import { FeaturedProjects } from "@/sections/FeaturedProjects";
 import { Hero } from "@/sections/Hero";
+import { MoreWork } from "@/sections/MoreWork";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
+
+const person = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: site.name,
+  url: siteUrl,
+  jobTitle: "Full-stack developer",
+  affiliation: { "@type": "CollegeOrUniversity", name: "National Institute of Technology Rourkela" },
+  sameAs: site.profiles.map((profile) => profile.href),
+};
 
 export default function Home() {
   return (
-    <main>
-      <Hero />
-      <section
-        id="about"
-        className="flex min-h-svh flex-col justify-center gap-8 bg-dusk px-5 py-24 md:px-14"
-      >
-        <h2 className="text-[clamp(2.75rem,7vw,6rem)] leading-none font-extrabold tracking-tight [font-stretch:122%]">
-          About
-        </h2>
-        <p className="max-w-[34ch] text-[clamp(1.3rem,2.2vw,1.75rem)] leading-snug">
-          I went to school in Kathmandu and now study computer science at NIT
-          Rourkela. I like owning a product from end to end.
-        </p>
-      </section>
-    </main>
+    <>
+      <Header home />
+      <OverIndicator />
+      <main id="main" tabIndex={-1}>
+        <Hero />
+        <About />
+        <FeaturedProjects />
+        <MoreWork />
+        <Experience />
+        <Contact />
+      </main>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(person).replace(/</g, "\\u003c") }}
+      />
+    </>
   );
 }
