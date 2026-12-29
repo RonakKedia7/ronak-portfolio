@@ -68,11 +68,15 @@
     stroke-width: 7.4;
   }
 
-  /* Over a link the ring only colours what is darker than itself, so light words stay on top of it. */
+  /* Over links and buttons the ring turns faint, so the words show through. Never blend it with
+     the page (mix-blend-mode): the browser then redraws the whole screen, which can blink. */
   .pointer[data-over="link"] {
     --seam: var(--color-ball);
     --edge: transparent;
-    mix-blend-mode: lighten;
+  }
+
+  .pointer[data-over="link"] svg {
+    opacity: 0.6;
   }
 
   /* Dark writing means a pink or gold page. */
@@ -81,11 +85,15 @@
     --edge: transparent;
   }
 
-  /* Dark words, on a pink or gold page or a filled button: the ring shades the colour around them. */
+  /* Dark words, on a pink or gold page or a filled button. */
   [data-pointer="dark"] .pointer[data-over="link"],
   .pointer.pointer[data-over="button"] {
-    --seam: rgb(120 120 120);
+    --seam: var(--color-night);
     --edge: transparent;
-    mix-blend-mode: multiply;
+  }
+
+  [data-pointer="dark"] .pointer[data-over="link"] svg,
+  .pointer[data-over="button"] svg {
+    opacity: 0.4;
   }
 }

@@ -108,7 +108,7 @@ The site then runs at [http://localhost:3000](http://localhost:3000). It works w
 | `npm run dev` | Starts the development server |
 | `npm run build` | Creates the production build |
 | `npm start` | Serves the production build |
-| `npm run lint` | Runs ESLint and fails on any warning |
+| `npm run lint` | Runs ESLint and the style check, and fails on any warning |
 | `npm run typecheck` | Generates the route types and checks TypeScript |
 
 ### Environment variables
@@ -137,6 +137,7 @@ Add these to the address of the homepage:
 ```text
 .
 ├── .github/workflows/    Lint, type and build checks
+├── scripts/              Style check used by the lint command
 ├── public/               Files that need a fixed address: resume and app icons
 ├── src/
 │   ├── actions/          Server action for the contact form
@@ -374,6 +375,7 @@ What keeps it fast:
 - The pages are rendered ahead of time.
 - The 3D ball loads after the page is usable. A drawn ball holds its place until then.
 - Animation mostly moves and fades layers that are already drawn.
+- Blend effects that make the browser redraw the whole screen are not allowed. `scripts/check-styles.mjs` checks this on every push.
 - Images are served as AVIF or WebP at the size each screen needs.
 
 ## SEO and sharing
