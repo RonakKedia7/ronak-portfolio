@@ -5,6 +5,7 @@
    moves finished layers and never stutters. */
 .menu {
   --row: 3.4rem;
+  --roll: 0.24s cubic-bezier(0.3, 0, 0.2, 1);
   --slide: 0.3s cubic-bezier(0.4, 0, 0.6, 1);
   position: fixed;
   inset: 0;
@@ -13,7 +14,9 @@
   max-width: none;
   height: 100%;
   max-height: none;
-  overflow: hidden;
+  /* Not "hidden": the browser would scroll that to the focused button while the
+     sheet is still below the screen, and the sheet would overshoot. */
+  overflow: clip;
   background: none;
   color: var(--color-floodlight);
   --focus: var(--color-ball);
@@ -27,7 +30,7 @@
 }
 
 .menu[open] {
-  --slide: 0.5s cubic-bezier(0.32, 0.72, 0, 1);
+  --slide: 0.38s cubic-bezier(0.22, 0.8, 0.3, 1);
   visibility: visible;
   pointer-events: auto;
   transition: none;
@@ -105,13 +108,9 @@
 
 .menu-over ol::after {
   background: var(--color-ball);
-  transform: scaleY(0);
-  transform-origin: top;
-  transition: transform var(--slide);
-}
-
-.menu[open] .menu-over ol::after {
   transform: scaleY(calc(var(--reached) / 5));
+  transform-origin: top;
+  transition: transform var(--roll);
 }
 
 .menu-over li {
@@ -147,24 +146,13 @@
   font-stretch: 112%;
   letter-spacing: -0.02em;
   outline-offset: -4px;
-  opacity: 0;
-  translate: 0 0.9rem;
-  transition:
-    opacity 0.2s,
-    translate var(--slide);
-}
-
-.menu[open] .menu-over a {
-  opacity: 1;
-  translate: 0 0;
-  transition-delay: calc(0.06s + var(--i) * 0.025s);
 }
 
 .menu-over a[aria-current] {
   color: var(--color-ball);
 }
 
-/* Rolls down the line to the section in view, and on to the one that is chosen. */
+/* Rests at the section in view, and rolls to the one that is chosen. */
 .menu-ball {
   position: absolute;
   z-index: 2;
@@ -174,10 +162,7 @@
   height: 1.5rem;
   pointer-events: none;
   will-change: transform;
-  transition: transform var(--slide);
-}
-
-.menu[open] .menu-ball {
+  transition: transform var(--roll);
   transform: translateY(calc(var(--reached) * var(--row))) rotate(calc(var(--reached) * 230deg));
 }
 
@@ -205,10 +190,8 @@ html:has(.menu[open]) {
   .menu,
   .menu[open] {
     --slide: 0.01s;
+    --roll: 0.01s;
     transition: none;
-  }
-  .menu[open] .menu-over a {
-    transition-delay: 0s;
   }
 }
 
@@ -253,11 +236,39 @@ html:has(.menu[open]) {
   }
 }
 
+/* ---------- First screen ----------
+   One thought, one button and the name, with room around each. The header
+   already has the resume. */
+@media (max-width: 767px) and (orientation: portrait) {
+  .hero-stage .hero-copy {
+    padding-top: clamp(6rem, 17svh, 9rem);
+  }
+  .hero-stage .hero-statement {
+    max-width: 19ch;
+    font-size: clamp(1.45rem, min(7vw, 3.9svh), 2rem);
+    line-height: 1.18;
+    text-wrap: balance;
+  }
+  .hero-stage .hero-copy > div p {
+    max-width: 19.5rem;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: #b9bbc2;
+  }
+  .hero-stage .button-outline {
+    display: none;
+  }
+  .hero-stage .hero-beams {
+    opacity: 0.6;
+  }
+}
+
 /* ---------- Gold ring ----------
-   The phone in the ring is held while the ball goes round it, as on large screens. */
+   The phone in the ring is held while the ball goes round it. The lap takes its
+   own time, and the picture comes up to full light with it (motion/ring.ts). */
 @media (max-width: 767px) and (orientation: portrait) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
   .rks-track {
-    height: 175svh;
+    height: 190svh;
   }
   .rks-pin {
     padding: 4.5rem 0 0;
@@ -265,6 +276,11 @@ html:has(.menu[open]) {
   .rks-stage {
     width: min(17.5rem, 70vw, (100svh - 9rem) * 0.586);
     margin-inline: auto;
+  }
+  .rks-pin .rks-screens {
+    scale: calc(0.9 + 0.1 * var(--grow, 1));
+    filter: brightness(calc(0.55 + 0.45 * var(--grow, 1)));
+    will-change: transform, filter;
   }
   .rks .project-text {
     margin-top: 0;

@@ -60,10 +60,11 @@ export function Hero() {
           </p>
           <div>
             <p className="text-[1.0625rem] leading-relaxed md:text-lg">
-              Computer Science and Engineering, NIT Rourkela, class of 2029.
-              Open to internships and freelance work.
+              <span className="max-md:hidden">Computer Science and Engineering, </span>
+              NIT Rourkela, class of 2029. Open to internships and freelance
+              work.
             </p>
-            <div className="mt-6 flex gap-3 max-md:*:flex-1">
+            <div className="mt-6 flex gap-3">
               <ButtonLink href="#work">View work</ButtonLink>
               <ButtonLink href={site.resume} outline>
                 Resume

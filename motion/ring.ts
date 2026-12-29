@@ -4,9 +4,13 @@ import { ring as timing } from "./settings";
 
 /**
  * The gold ring around RKS Jewellers. On large screens and upright phones the
- * picture is held in place (CSS sticky) while the ball goes round it once, drawing the ring.
+ * picture is held in place (CSS sticky) while the ball goes round it once,
+ * drawing the ring. The scroll moves the ball on large screens. A swipe starts
+ * and stops too suddenly for that, so on phones the lap plays by itself.
  */
 export type Ring = {
+  /** The lap takes its own time instead of following the scroll. */
+  paced: boolean;
   /** Scroll positions between which the picture is held. */
   start: number;
   end: number;
@@ -57,10 +61,16 @@ export function createRing(ballRadius: number): Ring | null {
 
   const start = track.getBoundingClientRect().top + window.scrollY;
   const end = start + track.offsetHeight - pin.offsetHeight;
-  const progress = (scroll: number) => ease(clamp((scroll - start) / (end - start)));
+  const paced = window.matchMedia("(max-width: 767px)").matches;
+  const progress = (scroll: number) => {
+    const t = clamp((scroll - start) / (end - start));
+    // By itself, the ball arrives at speed and slows down at the end of the lap.
+    return paced ? 1 - (1 - t) ** 1.6 : ease(t);
+  };
   let shown = -1;
 
   return {
+    paced,
     start,
     end,
     top: (scroll) => (scroll < start ? start - scroll : Math.min(end - scroll, 0)),

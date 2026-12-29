@@ -262,6 +262,11 @@
   animation-duration: 0.6s;
   animation-timing-function: cubic-bezier(0.45, 0, 0.15, 1);
 }
+/* Back to the top from far down (motion/coverDrive.ts). */
+[data-rising]::view-transition-old(root),
+[data-rising]::view-transition-new(root) {
+  animation-duration: 0.45s;
+}
 ::view-transition-old(.appear) {
   animation: 0.2s ease-in both view-out;
 }

@@ -9,7 +9,7 @@ import { chase, clamp, ease, mix } from "./math";
 import { createQuality } from "./quality";
 import { createRing, type Ring } from "./ring";
 import { screenHeight } from "./screen";
-import { drive, letterWidth, pointer, ripple, trailSeconds, travel, washSize } from "./settings";
+import { drive, letterWidth, pointer, ring as ringTiming, ripple, trailSeconds, travel, washSize } from "./settings";
 import { createStats } from "./stats";
 import { ballTurn } from "./turn";
 import { whenQuiet } from "./whenQuiet";
@@ -89,6 +89,8 @@ function start(el: Elements, calm: boolean): () => void {
   let journey: Journey | null = null;
   let ring: Ring | null = null;
   let finish: Finish | null = null;
+  /** The ring's lap where it plays by itself. */
+  let lap: "before" | "playing" | "after" = "before";
   let travelled = 0;
   let goal = 0;
   let travelling = false;
@@ -234,6 +236,14 @@ function start(el: Elements, calm: boolean): () => void {
       const slip = finish.at + 4 - scrolled - finish.top(scrolled);
       const on = finish.place();
       return { ...on, y: on.y + slip * (1 - clamp(finish.hit.swing / 0.3)), in: "six" };
+    }
+    if (ring?.paced) {
+      if (travelled >= ring.start && travelled <= ring.end) return { ...ring.place(travelled), in: "ring" };
+      // The picture may already be held, or have moved on: ease between it and the page.
+      const gate = travelled < ring.start ? ring.start : ring.end;
+      const near = ease(1 - clamp(Math.abs(travelled - gate) / (height * 0.5)));
+      const at = route.place(travelled);
+      return { ...at, y: at.y + (ring.top(scrolled) - (gate - scrolled)) * near, in: "page" };
     }
     if (ring && travelled > ring.start && travelled < ring.end) {
       // The same at both ends of the ring, where the ball may lag behind the scroll.
@@ -403,11 +413,13 @@ function start(el: Elements, calm: boolean): () => void {
         if (state === "playing") goal = travelled;
         else goal = state === "after" ? Math.max(scroll, finish.at + 1) : Math.min(scroll, finish.at);
       }
-      const leash = height * travel.leash;
-      if (Math.abs(goal - travelled) < leash) joining = false;
-      if (!joining) travelled = clamp(travelled, goal - leash, goal + leash);
-      travelled = chase(travelled, goal, travel.follow, dt);
-      if (Math.abs(travelled - goal) < 0.4) travelled = goal;
+      if (!ring?.paced || !runLap(ring, scroll, dt)) {
+        const leash = height * travel.leash;
+        if (Math.abs(goal - travelled) < leash) joining = false;
+        if (!joining) travelled = clamp(travelled, goal - leash, goal + leash);
+        travelled = chase(travelled, goal, travel.follow, dt);
+        if (Math.abs(travelled - goal) < 0.4) travelled = goal;
+      }
 
       if (finish) {
         if (finish.state() === "before" && scroll >= finish.at && travelled >= finish.at - 24) finish.play();
@@ -421,7 +433,8 @@ function start(el: Elements, calm: boolean): () => void {
         if (crossed) bounce(crossed);
       }
     }
-    ring?.show(travelling ? travelled : 0);
+    if (!travelling) lap = "before";
+    ring?.show(!travelling ? 0 : !ring.paced || lap === "playing" ? travelled : lap === "after" ? ring.end : ring.start);
 
     const gap = travelling ? clamp((journey.end - travelled) / 90) : 1;
     footerSlot?.style.setProperty("--gap", (0.6 * gap).toFixed(3));
@@ -430,6 +443,56 @@ function start(el: Elements, calm: boolean): () => void {
       landed = home;
       if (landed) land();
     }
+  }
+
+  /**
+   * Phones: as the picture arrives, the ball hurries to the ring, goes round at
+   * its own pace, then waits until the page moves on. The ring starts and ends at the same point,
+   * so on the way back up the ball simply leaves from there. True while it goes round.
+   */
+  function runLap(held: Ring, scroll: number, dt: number): boolean {
+    if (scroll < held.start - height || scroll > held.end + height) {
+      // Out of sight: finish it, or make it ready to play again.
+      const done = scroll >= held.start;
+      if (lap === "playing" && done) {
+        travelled = held.end;
+        joining = true;
+      }
+      lap = done ? "after" : "before";
+      return false;
+    }
+    if (lap === "before") {
+      if (scroll < held.start - height * ringTiming.lead) return false;
+      if (travelled < held.start - 2) {
+        goal = held.start;
+        travelled = Math.min(goal, travelled + height * ringTiming.hurry * dt);
+        return false;
+      }
+      lap = "playing";
+      travelled = held.start;
+    }
+    if (lap === "playing") {
+      travelled += ((held.end - held.start) * dt) / ringTiming.lap;
+      goal = Math.max(goal, held.end);
+      if (travelled < held.end) return true;
+      travelled = held.end;
+      lap = "after";
+      joining = true;
+      return true;
+    }
+    // Played. The ball belongs above the ring or below it, never in between.
+    if (scroll < held.start) {
+      if (travelled > held.start) {
+        goal = held.end;
+        if (travelled <= held.end + 2) travelled = goal = held.start;
+      }
+    } else if (travelled < held.end) {
+      goal = held.start;
+      if (travelled >= held.start - 2) travelled = goal = held.end;
+    } else {
+      goal = Math.max(goal, held.end);
+    }
+    return false;
   }
 
   /** Light spreads along the ground and the ball gives a little. */
@@ -462,13 +525,50 @@ function start(el: Elements, calm: boolean): () => void {
   }
 
   // ---- Inputs ----
+  let lastScroll = window.scrollY;
   function aimForScroll() {
     const before = target;
+    const jumped = lastScroll - window.scrollY;
+    lastScroll = window.scrollY;
     target = calm ? 0 : clamp((window.scrollY - leave) / Math.max(launch - leave, 1));
+    // Back at the top in one leap: the shot is not replayed backwards.
+    if (target < 1 && struck && jumped > height * 1.5) settleHome();
     // Below the hero, only the travelling ball follows the scroll.
     if (target !== before || (journey && target >= 1)) wake();
   }
   window.addEventListener("scroll", aimForScroll, listen);
+
+  /** The opening as it first was, with the ball in the name. */
+  function settleHome() {
+    struck = false;
+    approach = target;
+    strike.pause().progress(0);
+    trail = [];
+    gsap.killTweensOf(spread);
+    spread.progress = 0;
+    follow(0);
+    drawNow();
+  }
+
+  // From far down, "Back to top" and the logo fade straight to the opening.
+  document.addEventListener(
+    "click",
+    (event) => {
+      const link = (event.target as Element).closest('a[href="#home"]');
+      if (!link || link.closest("dialog") || calm || !document.startViewTransition || event.defaultPrevented) return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || window.scrollY < height * 2) return;
+      event.preventDefault();
+      const root = document.documentElement;
+      root.dataset.rising = "";
+      const fade = document.startViewTransition(() => {
+        if (window.location.hash !== "#home") window.location.hash = "home";
+        window.scrollTo(0, 0);
+        aimForScroll();
+      });
+      fade.finished.finally(() => delete root.dataset.rising);
+    },
+    { signal: listeners.signal },
+  );
 
   function remeasure() {
     // A page kept in the background has no size.

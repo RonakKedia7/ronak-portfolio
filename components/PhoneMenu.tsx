@@ -14,7 +14,7 @@ type Props = { current: SectionId | null; home: boolean; to: (id: SectionId) => 
 
 /**
  * The phone's menu: a sheet from the bottom, in reach of a thumb. The ball
- * rolls down the over to the section in view. The sheet stays laid out while
+ * marks the section in view and rolls to the one that is chosen. The sheet stays laid out while
  * closed (see .menu), so opening it only has to move it.
  */
 export function PhoneMenu({ current, home, to }: Props) {
@@ -102,7 +102,7 @@ export function PhoneMenu({ current, home, to }: Props) {
           <nav aria-label="Menu" className="menu-over" style={{ "--reached": Math.max(reached, 0) } as CSSProperties}>
             <ol>
               {sections.map(({ id, title }, index) => (
-                <li key={id} style={{ "--i": index } as CSSProperties} data-bowled={index <= reached}>
+                <li key={id} data-bowled={index <= reached}>
                   <SmartLink
                     href={to(id)}
                     draggable={false}
