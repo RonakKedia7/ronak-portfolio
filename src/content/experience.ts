@@ -55,6 +55,7 @@ export const achievements:
     ];
 
 export const skills = [
+  {group: 'Problem solving', items: ['C++', 'Data structures', 'Algorithms']},
   {
     group: 'Web',
     items: ['React', 'Next.js', 'TypeScript', 'JavaScript', 'Tailwind CSS']
@@ -69,5 +70,5 @@ export const skills = [
     group: 'Quality and delivery',
     items: ['Unit and integration testing', 'GitHub Actions', 'Vercel']
   },
-  {group: 'Other languages', items: ['Python', 'C', 'C++', 'SQL']},
+  {group: 'Other languages', items: ['Python', 'C', 'SQL']},
 ];

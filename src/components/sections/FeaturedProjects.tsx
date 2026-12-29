@@ -75,9 +75,9 @@ export function FeaturedProjects() {
             </h3>
           </Morph>
           <p className="project-story mt-8">
-            A social app with posts, 24-hour stories and live chat. Messages
-            arrive without a refresh, and a brief connection drop doesn’t show
-            you as offline.
+            A social app with posts, 24-hour stories and live chat. Retrying a
+            message never sends it twice, receipts show when it was delivered
+            and read, and a brief connection drop doesn’t show you as offline.
           </p>
           <p className="label mt-6">React, Express, MongoDB, Socket.IO</p>
           <div className="actions">
@@ -86,7 +86,6 @@ export function FeaturedProjects() {
               View the code
             </ButtonLink>
           </div>
-          <p className="caption">The first visit can take a minute while the server wakes.</p>
         </div>
         <ChatPreview>
           <BallStop at={0.55} className="-top-5 right-[-1rem] w-4 md:right-[-4rem] md:w-8 lg:hidden" />
