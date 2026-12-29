@@ -3,6 +3,7 @@
 @import "./styles/case-study.css";
 @import "./styles/scenes.css";
 @import "./styles/lost.css";
+@import "./styles/phone.css";
 
 @theme {
   --color-night: #0a0b10;
@@ -26,6 +27,21 @@
   --ink: var(--color-floodlight);
   --logo-ball: var(--color-ball);
   --quick: 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Where the ball is, for whatever it lights (motion/lighting.ts). Not inherited,
+   so moving the ball never restyles everything inside a lit area. */
+@property --bx {
+  syntax: "*";
+  inherits: false;
+}
+@property --by {
+  syntax: "*";
+  inherits: false;
+}
+@property --near {
+  syntax: "*";
+  inherits: false;
 }
 
 html {
@@ -91,14 +107,16 @@ main:focus {
   height: 100%;
 }
 
-/* Grows out of the strike and ends as the next section's background. */
+/* Grows out of the strike and ends as the next section's background. It is drawn
+   once at a fifth of its final size and enlarged, which phones find much easier. */
 .hero-wash {
   position: absolute;
   left: 0;
   top: 0;
-  width: 300vmax;
-  height: 300vmax;
-  margin: -150vmax 0 0 -150vmax;
+  width: 60vmax;
+  height: 60vmax;
+  margin: -30vmax 0 0 -30vmax;
+  will-change: transform;
   border-radius: 50%;
   background: radial-gradient(closest-side, var(--color-dusk) 82%, transparent);
   transform: scale(0);
@@ -457,11 +475,6 @@ main:focus {
     color var(--quick);
 }
 
-/* Over the hero's beams the section number needs a lighter grey. */
-.header[data-behind="home"] {
-  --label: #b9bbc2;
-}
-
 /* The bar takes the colour of the section behind it, so it never reads as a stripe. */
 .header[data-behind="none"] {
   background: var(--color-night);
@@ -481,7 +494,6 @@ main:focus {
 
 .header[data-behind="contact"] {
   --ink: var(--color-night);
-  --label: var(--color-night);
   --focus: var(--color-night);
   --logo-ball: var(--color-floodlight);
   background: var(--color-ball);
@@ -559,74 +571,9 @@ main:focus {
     gap: 1rem;
     font-size: 0.9375rem;
   }
-  .header-phone,
-  .header .label {
+  .header-phone {
     display: none;
   }
-}
-
-/* ---------- Phone menu ---------- */
-.menu {
-  width: 100%;
-  max-width: none;
-  height: 100dvh;
-  max-height: none;
-  padding: 0 var(--gutter) 1.5rem;
-  background: var(--color-stand);
-  color: var(--color-floodlight);
-  overflow-y: auto;
-  translate: 0 -100%;
-  transition:
-    translate var(--quick),
-    overlay 0.3s allow-discrete,
-    display 0.3s allow-discrete;
-}
-
-.menu[open] {
-  display: flex;
-  flex-direction: column;
-  translate: 0 0;
-}
-
-@starting-style {
-  .menu[open] {
-    translate: 0 -100%;
-  }
-}
-
-.menu > * {
-  flex-shrink: 0;
-}
-
-.menu .icon-button {
-  margin-right: -0.625rem;
-}
-
-.menu-list {
-  display: flex;
-  flex-direction: column;
-  margin-block: auto;
-  padding-block: 1.5rem;
-}
-
-.menu-list a {
-  display: flex;
-  align-items: baseline;
-  gap: 1rem;
-  padding-block: 0.6rem;
-  font-size: clamp(1.6rem, 7.6vw, 2.75rem);
-  line-height: 1.15;
-  font-weight: 700;
-  font-stretch: 110%;
-  letter-spacing: -0.02em;
-}
-
-.menu-list a[aria-current] {
-  color: var(--color-ball);
-}
-
-html:has(.menu[open]) {
-  overflow: hidden;
 }
 
 /* ---------- Over indicator ---------- */

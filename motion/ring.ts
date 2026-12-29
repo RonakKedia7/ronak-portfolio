@@ -3,8 +3,8 @@ import { clamp, ease } from "./math";
 import { ring as timing } from "./settings";
 
 /**
- * The gold ring around RKS Jewellers. On large screens the picture is held in
- * place (CSS sticky) while the ball goes round it once, drawing the ring.
+ * The gold ring around RKS Jewellers. On large screens and upright phones the
+ * picture is held in place (CSS sticky) while the ball goes round it once, drawing the ring.
  */
 export type Ring = {
   /** Scroll positions between which the picture is held. */
@@ -20,6 +20,18 @@ export type Ring = {
 
 const SAMPLES = 80;
 
+/** Walking along a path is slow, and its shape never changes: done once for each. */
+const walked = new WeakMap<SVGPathElement, DOMPoint[]>();
+function walk(path: SVGPathElement) {
+  let points = walked.get(path);
+  if (!points) {
+    const length = path.getTotalLength();
+    points = Array.from({ length: SAMPLES + 1 }, (_, i) => DOMPoint.fromPoint(path.getPointAtLength((i / SAMPLES) * length)));
+    walked.set(path, points);
+  }
+  return points;
+}
+
 export function createRing(ballRadius: number): Ring | null {
   const track = document.querySelector<HTMLElement>(".rks-track");
   const pin = track?.querySelector<HTMLElement>(".rks-pin");
@@ -30,15 +42,16 @@ export function createRing(ballRadius: number): Ring | null {
   const held = pin.getBoundingClientRect();
   // The front half first, right to left, then the back half home again.
   const points = (["front", "back"] as const).flatMap((layer) => {
-    const path = stage.querySelector<SVGPathElement>(`.ring-wide.gold-ring-${layer} path`);
+    // One ring for wide pictures and one for the phone; only one is shown.
+    const shown = [...stage.querySelectorAll(`.gold-ring-${layer}`)].find((half) => half.getClientRects().length > 0);
+    const path = shown?.querySelector("path");
     const matrix = path?.getScreenCTM();
     if (!path || !matrix) return [];
-    const length = path.getTotalLength();
-    return Array.from({ length: SAMPLES + 1 }, (_, i) => {
-      const along = layer === "front" ? i / SAMPLES : 1 - i / SAMPLES;
-      const at = path.getPointAtLength(along * length).matrixTransform(matrix);
+    const placed = walk(path).map((point) => {
+      const at = point.matrixTransform(matrix);
       return { x: at.x, y: at.y - held.top };
     });
+    return layer === "front" ? placed : placed.reverse();
   });
   if (points.length === 0) return null;
 

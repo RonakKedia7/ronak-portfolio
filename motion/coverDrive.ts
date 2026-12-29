@@ -9,7 +9,7 @@ import { chase, clamp, ease, mix } from "./math";
 import { createQuality } from "./quality";
 import { createRing, type Ring } from "./ring";
 import { screenHeight } from "./screen";
-import { drive, letterWidth, pointer, ripple, trailSeconds, travel } from "./settings";
+import { drive, letterWidth, pointer, ripple, trailSeconds, travel, washSize } from "./settings";
 import { createStats } from "./stats";
 import { ballTurn } from "./turn";
 import { whenQuiet } from "./whenQuiet";
@@ -78,6 +78,8 @@ function start(el: Elements, calm: boolean): () => void {
   let approach = 0;
   let struck = false;
   let awake = false;
+  /** Read once a frame, before anything is written: reading it later makes the browser restyle twice. */
+  let scrolled = 0;
   let yaw = 0;
   let pitch = 0;
   let aim = { yaw: 0, pitch: 0 };
@@ -220,24 +222,22 @@ function start(el: Elements, calm: boolean): () => void {
 
   /** Where a scene's own coordinates start on screen. */
   function topOf(which: Space, heroTop: number): number {
-    const scroll = window.scrollY;
-    if (which === "ring" && ring) return ring.top(scroll);
-    if (which === "six" && finish) return finish.top(scroll);
-    return which === "page" ? -scroll : heroTop;
+    if (which === "ring" && ring) return ring.top(scrolled);
+    if (which === "six" && finish) return finish.top(scrolled);
+    return which === "page" ? -scrolled : heroTop;
   }
 
   /** The travelling ball, in the coordinates of the scene it is in. */
   function placeTravelling(route: Journey): Point & { r: number; in: Space; front?: boolean } {
-    const scroll = window.scrollY;
     if (finish?.state() === "playing") {
       // Ease the ball from its place on the page onto its mark in the held stage.
-      const slip = finish.at + 4 - scroll - finish.top(scroll);
+      const slip = finish.at + 4 - scrolled - finish.top(scrolled);
       const on = finish.place();
       return { ...on, y: on.y + slip * (1 - clamp(finish.hit.swing / 0.3)), in: "six" };
     }
     if (ring && travelled > ring.start && travelled < ring.end) {
       // The same at both ends of the ring, where the ball may lag behind the scroll.
-      const slip = travelled - scroll - ring.top(scroll);
+      const slip = travelled - scrolled - ring.top(scrolled);
       const through = (travelled - ring.start) / (ring.end - ring.start);
       const on = ring.place(travelled);
       return { ...on, y: on.y + slip * (1 - ease(clamp(Math.min(through, 1 - through) / 0.12))), in: "ring" };
@@ -260,7 +260,7 @@ function start(el: Elements, calm: boolean): () => void {
       space = now;
     }
     renderer.setFront(riding?.front ?? false);
-    if (journey && riding) journey.lighting.update(travelled, ball.x, ball.y + ballTop + window.scrollY);
+    if (journey && riding) journey.lighting.update(travelled, ball.x, ball.y + ballTop + scrolled);
 
     // Only one of the two shots can be on screen.
     const shown6 = travelling && finish?.state() === "playing" ? finish : null;
@@ -285,8 +285,8 @@ function start(el: Elements, calm: boolean): () => void {
       contact: shown6 ? shown6.contact : contact,
       arc: shown6 ? "six" : "drive",
       ripple: spread,
-      rippleTop: -window.scrollY,
-      pinkFrom: riding && finish?.state() === "after" ? finish.at + 4 - window.scrollY : 1e6,
+      rippleTop: -scrolled,
+      pinkFrom: riding && finish?.state() === "after" ? finish.at + 4 - scrolled : 1e6,
       press: press.amount,
       trailSeconds: seconds,
       floor: {
@@ -322,13 +322,19 @@ function start(el: Elements, calm: boolean): () => void {
     const shown = 1 - ease(clamp(approach / 0.3));
     copy.style.opacity = shown.toFixed(3);
     copy.style.pointerEvents = shown < 0.5 ? "none" : "";
-    wash.style.transform = `translate(${contact.x}px, ${contact.y}px) scale(${hit.wash.toFixed(4)})`;
+    wash.style.transform = `translate(${contact.x}px, ${contact.y}px) scale(${(hit.wash * washSize).toFixed(4)})`;
+  }
+
+  function drawNow() {
+    scrolled = window.scrollY;
+    draw(stage.getBoundingClientRect().top, gsap.ticker.time);
   }
 
   // ---- The loop runs only while something moves ----
   function tick(time: number, delta: number) {
     const dt = Math.min(delta / 1000, 0.05);
     const box = stage.getBoundingClientRect();
+    scrolled = window.scrollY;
 
     // The hero has left the screen: finish the shot instead of playing it unseen.
     if (box.bottom <= 0 && (target >= 1 ? strike.progress() < 1 : approach !== target || strike.progress() > 0)) {
@@ -472,7 +478,7 @@ function start(el: Elements, calm: boolean): () => void {
     shownWidth = letterWidth.rest;
     measure();
     aimForScroll();
-    draw(stage.getBoundingClientRect().top, gsap.ticker.time);
+    drawNow();
     wake();
   }
 
@@ -516,7 +522,14 @@ function start(el: Elements, calm: boolean): () => void {
     listen,
   );
 
-  const resized = new ResizeObserver(remeasure);
+  // Pictures round their height differently once loaded; less than two pixels is no reason to stop and measure.
+  let measured = [0, 0, 0];
+  const resized = new ResizeObserver(() => {
+    const now = [stage.clientWidth, stage.clientHeight, document.body.offsetHeight];
+    if (now.every((size, i) => Math.abs(size - measured[i]) < 2)) return;
+    measured = now;
+    remeasure();
+  });
   resized.observe(stage);
   // The route depends on the length of the page.
   resized.observe(document.body);
@@ -543,7 +556,7 @@ function start(el: Elements, calm: boolean): () => void {
       renderer.resize(width, height, contact, tallest);
       planJourney();
       renderer.warm();
-      draw(stage.getBoundingClientRect().top, gsap.ticker.time);
+      drawNow();
       stage.dataset.ball = "gl";
     } catch {
       // No WebGL: the drawn ball already on the page carries on.

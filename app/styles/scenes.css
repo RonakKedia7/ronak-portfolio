@@ -106,7 +106,7 @@
   filter: brightness(calc(0.42 + 0.58 * var(--grow, 1)));
 }
 
-@media (min-width: 1024px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+@media (((min-width: 1024px) and (min-height: 600px)) or ((max-width: 767px) and (orientation: portrait))) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
   .rks {
     margin-top: 0;
   }
@@ -129,14 +129,14 @@
   .rks-pin .unheld {
     display: none;
   }
-  .rks-pin .ring-wide path {
+  .rks-pin .gold-ring path {
     transition: none;
   }
   /* The front half is drawn first, right to left; the back half returns. */
-  .rks-pin .ring-wide.gold-ring-front path {
+  .rks-pin .gold-ring-front path {
     stroke-dashoffset: calc(1 - var(--ring-front, 1));
   }
-  .rks-pin .ring-wide.gold-ring-back path {
+  .rks-pin .gold-ring-back path {
     stroke-dashoffset: calc(var(--ring-back, 1) - 1);
   }
   .rks .project-text {
@@ -198,9 +198,10 @@
   position: absolute;
   left: 0;
   top: 0;
-  width: 300vmax;
-  height: 300vmax;
-  margin: -150vmax 0 0 -150vmax;
+  width: 60vmax;
+  height: 60vmax;
+  margin: -30vmax 0 0 -30vmax;
+  will-change: transform;
   background: radial-gradient(closest-side, var(--color-ball) 88%, transparent);
   transform: scale(0);
 }

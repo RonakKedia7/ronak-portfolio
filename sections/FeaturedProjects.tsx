@@ -16,7 +16,7 @@ export function FeaturedProjects() {
       <BallStop className="top-0 left-[58%] w-14 max-md:-top-6 max-md:w-12" />
 
       <article aria-labelledby="rks-title" className="rks" data-lit>
-        {/* On large screens the picture is held while the ball goes round it (motion/ring.ts). */}
+        {/* On large screens and upright phones the picture is held while the ball goes round it (motion/ring.ts). */}
         <div className="rks-track">
           <div className="rks-pin">
             <BallStop scene="ring" />

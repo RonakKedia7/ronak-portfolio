@@ -334,6 +334,7 @@
 }
 
 .checks-list::after {
+  --by: inherit;
   height: clamp(0px, var(--by, 100%), 100%);
   background: linear-gradient(transparent, var(--color-gold) 6rem);
 }

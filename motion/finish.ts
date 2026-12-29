@@ -1,7 +1,7 @@
 import gsap from "gsap";
 import type { Point } from "@/ball/types";
 import { mix } from "./math";
-import { drive, six } from "./settings";
+import { drive, six, washSize } from "./settings";
 
 /**
  * The last shot. The ball reaches the contact section, an arc of light loops
@@ -60,7 +60,7 @@ export function createFinish(ballRadius: number, onEnd: () => void): Finish | nu
     if (bars) bars.content = on ? pink : night;
   };
   const paint = () => {
-    wash.style.transform = `translate(${contact.x}px, ${contact.y}px) scale(${hit.wash.toFixed(4)})`;
+    wash.style.transform = `translate(${contact.x}px, ${contact.y}px) scale(${(hit.wash * washSize).toFixed(4)})`;
     flood(hit.wash > 0.28);
   };
   let state: ReturnType<Finish["state"]> = "before";

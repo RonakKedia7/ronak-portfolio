@@ -40,6 +40,9 @@ export const ring = { depth: 0.42, grown: 0.72 } as const;
 /** The last shot. The leading strand of the arc reaches the ball at `contact`. */
 export const six = { swing: 0.75, contact: 0.23, flight: 0.7, flood: 0.85 } as const;
 
+/** The colour that floods the stage after a shot is drawn this many times smaller (.hero-wash, .six-wash). */
+export const washSize = 5;
+
 /** Light spreading along the ground where the ball lands. */
 export const ripple = { duration: 0.75, squash: 0.55 } as const;
 

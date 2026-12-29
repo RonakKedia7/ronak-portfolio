@@ -326,7 +326,7 @@
   padding: clamp(1.5rem, 2.8vw, 2.5rem);
   /* Lit from wherever the ball is. */
   background:
-    radial-gradient(26rem circle at var(--bx, 0) var(--by, 0), rgb(255 62 120 / calc(var(--near, 0) * 0.2)), transparent),
+    radial-gradient(var(--light, 26rem) circle at var(--bx, 0) var(--by, 0), rgb(255 62 120 / calc(var(--near, 0) * 0.2)), transparent),
     var(--color-stand);
 }
 
@@ -432,11 +432,13 @@
 
 .ground::after {
   content: "";
+  --bx: inherit;
+  --near: inherit;
   position: absolute;
   inset: auto 0 0;
   height: 2px;
   background:
-    radial-gradient(18rem circle at var(--bx, 0) 0, rgb(255 62 120 / var(--near, 0)), transparent),
+    radial-gradient(var(--light, 18rem) circle at var(--bx, 0) 0, rgb(255 62 120 / var(--near, 0)), transparent),
     #2a2d39;
 }
 

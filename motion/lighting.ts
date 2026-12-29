@@ -1,7 +1,7 @@
 import { clamp } from "./math";
 
-/** The ball lights things up to this many pixels away. */
-const REACH = 520;
+/** The ball lights things up to this many pixels away, and less far on small screens. */
+const REACH = { most: 520, least: 240, share: 0.6 } as const;
 
 /**
  * Everything on the page that answers to the ball's position:
@@ -10,6 +10,7 @@ const REACH = 520;
  */
 export function createLighting(page: HTMLElement, marks: HTMLElement[], arrivals: number[], screenHeight: number) {
   const scrolled = window.scrollY;
+  const reach = clamp(window.innerWidth * REACH.share, REACH.least, REACH.most);
   const surfaces = [...page.querySelectorAll<HTMLElement>("[data-ball-light]")].map((element) => {
     const box = element.getBoundingClientRect();
     return { element, x: box.left, y: box.top + scrolled, w: box.width, h: box.height, shown: "" };
@@ -37,9 +38,9 @@ export function createLighting(page: HTMLElement, marks: HTMLElement[], arrivals
       }
       for (const surface of surfaces) {
         const bx = x - surface.x;
-        const by = clamp(y - surface.y, -REACH, surface.h + REACH);
+        const by = clamp(y - surface.y, -reach, surface.h + reach);
         const away = Math.hypot(Math.max(-bx, bx - surface.w, 0), Math.max(-by, by - surface.h, 0));
-        const near = clamp(1 - away / REACH);
+        const near = clamp(1 - away / reach);
         const next = `${near === 0 ? 0 : Math.round(bx)} ${Math.round(by)}`;
         if (next === surface.shown) continue;
         surface.shown = next;
