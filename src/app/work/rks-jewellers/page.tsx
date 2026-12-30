@@ -16,7 +16,7 @@ import { projects } from "@/content/projects";
 import { site } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
 
-const { rks, vybe } = projects;
+const { rks, scorehigh } = projects;
 
 export const metadata: Metadata = pageMetadata(rks.name, rks.description, rks.page);
 
@@ -206,10 +206,10 @@ export default function RksJewellers() {
             rksjewellers.com
           </SmartLink>
           <nav aria-label="Next project" className="case-next">
-            <SmartLink href="/#vybe">
+            <SmartLink href="/#scorehigh">
               <span className="label">Next project</span>
-              <Morph name="vybe-title">
-                <span className="project-title project-title-big">{vybe.name}</span>
+              <Morph name="scorehigh-title">
+                <span className="project-title project-title-big">{scorehigh.name}</span>
               </Morph>
             </SmartLink>
           </nav>

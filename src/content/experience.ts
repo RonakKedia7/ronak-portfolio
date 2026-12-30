@@ -29,7 +29,7 @@ export const roles = [
     place: 'DSC NIT Rourkela',
     dates: 'February 2026 to present',
     text:
-        'Helped run an online session for more than 100 participants, and contributed to the Nitrutsav ’26 events page and the Project Xangoes database schema.',
+        'Hosted an online technical session for more than 100 participants, and led team projects from planning to delivery with other club developers.',
   },
 ];
 

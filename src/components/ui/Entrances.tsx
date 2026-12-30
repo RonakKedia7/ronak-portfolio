@@ -4,7 +4,7 @@ import { useEffect } from "react";
 
 const RISING = [
   ".section-heading", ".lead", ".about-statement", ".project-title", ".project-story", ".project-text .actions",
-  ".vybe .label", ".vybe .actions", ".player-card dl > div", ".panel > *:not(.score)", ".entries li", ".figures li", ".skills > div",
+  ".scorehigh .label", ".scorehigh .actions", ".player-card dl > div", ".panel-text > *", ".entries li", ".figures li", ".skills > div",
   ".form-intro", ".form", ".case-statement", ".case-prose > *", ".price-sum", ".rate",
 ].join(",");
 

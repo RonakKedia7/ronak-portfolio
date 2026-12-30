@@ -42,8 +42,8 @@ An over in cricket has six balls, and the homepage has six sections. Each one is
 | --- | --- | --- | --- |
 | 0.1 | Home | Name and introduction | Leaves the O and is hit by a cover drive drawn in light |
 | 0.2 | About | Introduction and player card | Lands on the crease and lights the text as it passes |
-| 0.3 | Featured Projects | RKS Jewellers and Vybe | Circles RKS Jewellers and draws a gold ring around it |
-| 0.4 | More Work | ScoreHive and Echo | Lights each panel from the side |
+| 0.3 | Featured Projects | RKS Jewellers and ScoreHigh | Draws a gold ring around RKS Jewellers, then lights the ScoreHigh scorecard as it passes the scoring buttons |
+| 0.4 | More Work | Vybe | Lights the panel from the side as a message crosses between two screens |
 | 0.5 | Skills and Experience | Roles, education, achievements, skills | Bounces on the dividing lines and lights the skills |
 | 0.6 | Resume and Contact | Resume, links, contact form | Is hit for six, floods the page pink and lands in the footer's O |
 
@@ -286,9 +286,8 @@ The site measures its own frame times. If the median of 45 frames is slower than
 | Project | What it is | Links |
 | --- | --- | --- |
 | RKS Jewellers | An online shop, admin dashboard and API for a gold seller in Nepal, built alone | [Live](https://www.rksjewellers.com), [Case study](https://ronak-portfolio-mu.vercel.app/work/rks-jewellers) |
+| ScoreHigh | An offline-first cricket scorer with unlimited undo and live scores, on one scoring engine shared by the app, server and live page | [Live](https://scorehigh-steel.vercel.app), [Code](https://github.com/RonakKedia7/ScoreHigh) |
 | Vybe | A social app with posts, 24-hour stories and live chat | [Live](https://vybe-7cxc.onrender.com/), [Code](https://github.com/RonakKedia7/vybe) |
-| ScoreHive | A mobile cricket scorer with strike rotation, extras, wicket credit and a 20-step undo | [Code](https://github.com/RonakKedia7/scorehive) |
-| Echo | A Twitter-style mobile app with posts, likes, comments, follows and alerts | [Code](https://github.com/RonakKedia7/twitter-clone) |
 
 ## Contact form
 

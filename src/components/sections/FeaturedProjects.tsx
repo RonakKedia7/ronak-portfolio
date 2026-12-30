@@ -1,17 +1,17 @@
 import Image from "next/image";
 import { BallStop } from "@/components/cricket/BallStop";
 import { ButtonLink } from "@/components/ui/ButtonLink";
-import { ChatPreview } from "@/components/projects/ChatPreview";
 import { Crease } from "@/components/cricket/Crease";
 import { GoldRing, rings } from "@/components/cricket/GoldRing";
 import { Morph } from "@/components/ui/Morph";
+import { ScoreScreens } from "@/components/projects/ScoreScreens";
 import { Section } from "@/components/layout/Section";
 import rksHome from "@/assets/images/rks-home.jpg";
 import rksPhone from "@/assets/images/rks-phone.jpg";
 import { projects } from "@/content/projects";
 
 export function FeaturedProjects() {
-  const { rks, vybe } = projects;
+  const { rks, scorehigh } = projects;
   return (
     <Section id="work" className="step-2">
       <Crease />
@@ -65,35 +65,40 @@ export function FeaturedProjects() {
         <BallStop className="right-[calc(var(--gutter)*-0.5-0.5rem)] bottom-0 w-4 md:hidden" />
       </article>
 
-      <article id="vybe" aria-labelledby="vybe-title" className="vybe">
-        <BallStop at={0.5} className="-top-24 left-[30%] w-10 max-lg:left-[88%] max-md:-top-24 max-md:left-[56%] max-md:w-12" />
+      <article id="scorehigh" aria-labelledby="scorehigh-title" className="scorehigh">
+        <BallStop at={0.5} className="-top-24 left-[66%] w-10 max-lg:left-[88%] max-md:-top-24 max-md:left-[56%] max-md:w-12" />
         <BallStop className="top-28 right-[calc(var(--gutter)*-0.5-0.5rem)] w-4 md:hidden" />
-        <div>
-          <Morph name="vybe-title">
-            <h3 id="vybe-title" className="project-title project-title-big">
-              Vybe
-            </h3>
-          </Morph>
-          <p className="project-story mt-8">
-            A social app with posts, 24-hour stories and live chat. Retrying a
-            message never sends it twice, receipts show when it was delivered
-            and read, and a brief connection drop doesn’t show you as offline.
+        <Morph name="scorehigh-title">
+          <h3 id="scorehigh-title" className="project-title project-title-big">
+            ScoreHigh
+          </h3>
+        </Morph>
+        <div className="relative">
+          <p className="project-story">
+            A cricket scorer that keeps working without internet. Every ball
+            is saved on the phone first, then sent to anyone watching. The app,
+            the server and the live page share one scoring engine, so you can
+            undo back to the first ball and the scores still agree.
           </p>
-          <p className="label mt-6">React, Express, MongoDB, Socket.IO</p>
+          <p className="label mt-6">React Native, Next.js, Express, PostgreSQL, Socket.IO</p>
           <div className="actions">
-            <ButtonLink href={vybe.live}>Open the app</ButtonLink>
-            <ButtonLink href={vybe.code} outline>
+            <ButtonLink href={scorehigh.live}>Open the app</ButtonLink>
+            <ButtonLink href={scorehigh.code} outline>
               View the code
             </ButtonLink>
           </div>
+          {/* Phones: down the open side of the first screen. */}
+          <BallStop className="top-[calc(100%+12rem)] right-[5%] w-8 md:hidden" />
         </div>
-        <ChatPreview>
-          <BallStop at={0.55} className="-top-5 right-[-1rem] w-4 md:right-[-4rem] md:w-8 lg:hidden" />
-          <BallStop at={0.52} className="top-[42%] left-1/2 ml-[-1.25rem] w-10 max-md:ml-[-0.75rem] max-md:w-6" />
+        <ScoreScreens>
+          {/* Level with the first row of run buttons. */}
+          <BallStop at={0.55} className="top-[64%] left-1/2 mt-[-1.25rem] ml-[-1.25rem] w-10 max-md:hidden" />
+          <BallStop at={0.5} className="top-[55.5%] left-1/2 mt-[-1rem] ml-[-1rem] w-8 md:hidden" />
           <BallStop className="bottom-[-4.5rem] right-[calc(var(--gutter)*-0.5-0.5rem)] w-4 md:hidden" />
+          <BallStop className="bottom-[-3.5rem] left-1/2 ml-[-1.25rem] w-10 max-md:hidden lg:hidden" />
           {/* Clear of the caption before it turns towards the next section. */}
           <BallStop className="bottom-[-9rem] left-1/2 ml-[-1.25rem] w-10 max-lg:hidden" />
-        </ChatPreview>
+        </ScoreScreens>
       </article>
     </Section>
   );

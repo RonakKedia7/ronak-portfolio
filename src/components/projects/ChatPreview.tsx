@@ -19,7 +19,7 @@ function Phone({ title, own, className = "" }: { title: string; own: boolean; cl
 }
 
 /** The same drawn conversation from both ends. */
-export function ChatPreview({ children }: { children?: React.ReactNode }) {
+export function ChatPreview() {
   return (
     <figure className="chats">
       <div aria-hidden="true" data-lit data-once className="chats-pair">
@@ -28,7 +28,6 @@ export function ChatPreview({ children }: { children?: React.ReactNode }) {
         <span className="signal signal-out" />
         <Phone title="Your screen" own />
         <Phone title="Their screen" own={false} className="chat-lower" />
-        {children}
       </div>
       <figcaption className="caption">A drawing of one conversation seen from both sides.</figcaption>
     </figure>

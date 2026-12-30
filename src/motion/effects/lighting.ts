@@ -3,6 +3,9 @@ import { clamp } from "@/motion/utils/math";
 /** The ball lights things up to this many pixels away, and less far on small screens. */
 const REACH = { most: 520, least: 240, share: 0.6 } as const;
 
+/** Scenes with data-once that have played. The page can be measured again without replaying them. */
+const played = new WeakSet<Element>();
+
 /**
  * Everything on the page that answers to the ball's position:
  * - [data-ball-light] knows where the ball is, through --bx, --by and --near;
@@ -32,8 +35,9 @@ export function createLighting(page: HTMLElement, marks: HTMLElement[], arrivals
     update(travelled: number, x: number, y: number) {
       for (const area of areas) {
         const on = travelled >= area.at - 60;
-        if (on === area.on || (area.once && area.element.dataset.lit === "true")) continue;
+        if (on === area.on || (area.once && played.has(area.element))) continue;
         area.on = on;
+        if (on && area.once) played.add(area.element);
         area.element.dataset.lit = String(on);
       }
       for (const surface of surfaces) {

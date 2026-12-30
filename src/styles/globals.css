@@ -47,6 +47,8 @@
 }
 
 html {
+  /* With the body: the page never slides sideways, not even by a pixel. */
+  overflow-x: clip;
   background: var(--color-night);
   color: var(--color-floodlight);
   -webkit-text-size-adjust: 100%;
