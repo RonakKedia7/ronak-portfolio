@@ -8,7 +8,7 @@ import type { ComponentProps } from "react";
  *   a second click on "#contact";
  * - files and other sites open in a new tab, so this site stays open.
  */
-export function SmartLink({ href, children, ...rest }: ComponentProps<"a"> & { href: string }) {
+export function SmartLink({ href, children, rel = "", ...rest }: ComponentProps<"a"> & { href: string }) {
   if (href === "/" || href.startsWith("/#") || href.startsWith("/work/")) {
     return (
       <Link href={href} {...rest}>
@@ -18,7 +18,7 @@ export function SmartLink({ href, children, ...rest }: ComponentProps<"a"> & { h
   }
   const leaves = !rest.download && (href.startsWith("http") || href.endsWith(".pdf"));
   return (
-    <a href={href} {...(leaves && { target: "_blank", rel: "noopener noreferrer" })} {...rest}>
+    <a href={href} {...(leaves && { target: "_blank", rel: `${rel} noopener noreferrer`.trim() })} {...rest}>
       {children}
       {leaves && <span className="sr-only"> (opens in a new tab)</span>}
     </a>

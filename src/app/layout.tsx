@@ -12,7 +12,10 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: { default: site.title, template: `%s | ${site.title}` },
   description: site.description,
-  authors: [{ name: site.name }],
+  authors: [{ name: site.name, url: siteUrl }],
+  creator: site.name,
+  // The code from Google Search Console, which proves who owns the site.
+  verification: { google: process.env.GOOGLE_SITE_VERIFICATION },
   openGraph: {
     type: "website",
     siteName: site.title,

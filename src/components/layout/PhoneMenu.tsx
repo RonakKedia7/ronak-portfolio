@@ -129,7 +129,7 @@ export function PhoneMenu({ current, home, to }: Props) {
             <ul className="flex gap-6">
               {site.profiles.map(({ label, href }) => (
                 <li key={label}>
-                  <SmartLink href={href} className="text-link">
+                  <SmartLink href={href} rel="me" className="text-link">
                     {label}
                   </SmartLink>
                 </li>

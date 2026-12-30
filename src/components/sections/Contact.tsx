@@ -32,7 +32,7 @@ export function Contact() {
           <ul className="mt-2 flex flex-wrap gap-x-8">
             {site.profiles.map(({ label, href }) => (
               <li key={label}>
-                <SmartLink href={href} className="text-link font-semibold">
+                <SmartLink href={href} rel="me" className="text-link font-semibold">
                   {label}
                 </SmartLink>
               </li>

@@ -10,11 +10,13 @@ import { Header } from "@/components/layout/Header";
 import { Morph } from "@/components/ui/Morph";
 import { PriceMove } from "@/components/projects/PriceMove";
 import { SmartLink } from "@/components/ui/SmartLink";
+import { StructuredData } from "@/components/ui/StructuredData";
 import rksHome from "@/assets/images/rks-home.jpg";
 import rksPhone from "@/assets/images/rks-phone.jpg";
 import { projects } from "@/content/projects";
 import { site } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
+import { projectPageData } from "@/lib/structuredData";
 
 const { rks, scorehigh } = projects;
 
@@ -224,6 +226,7 @@ export default function RksJewellers() {
           </footer>
         </section>
       </main>
+      <StructuredData data={projectPageData(rks.name, rks.description, rks.page)} />
     </>
   );
 }

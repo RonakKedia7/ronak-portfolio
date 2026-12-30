@@ -1,4 +1,4 @@
-# Ronak's Portfolio
+# Ronak Kedia's Portfolio
 
 The personal portfolio of Ronak Kedia, a full-stack developer studying Computer Science and Engineering at NIT Rourkela.
 
@@ -118,6 +118,7 @@ Copy `.env.example` to `.env.local` and fill in what is needed. Git ignores ever
 | Variable | Required | Purpose |
 | --- | --- | --- |
 | `RESEND_API_KEY` | For the contact form | Key used to send messages through Resend |
+| `GOOGLE_SITE_VERIFICATION` | No | Code that proves to Google Search Console who owns the site |
 | `CONTACT_FROM` | No | Sender address, once a domain is verified with Resend |
 | `NEXT_PUBLIC_SITE_URL` | No | The site's own domain. Without it, Vercel's production address is used |
 
@@ -383,7 +384,8 @@ What keeps it fast:
 | --- | --- |
 | Titles, descriptions and canonical addresses | `src/app/layout.tsx`, `src/lib/metadata.ts` |
 | Preview images for shared links | `opengraph-image.jpg` beside each page |
-| Structured data about the author | `src/app/page.tsx` |
+| Structured data linking the site, the profiles and the case study to one person | `src/lib/structuredData.ts` |
+| Google Search Console code | `GOOGLE_SITE_VERIFICATION` in the environment |
 | Sitemap, robots and manifest | `src/app/sitemap.ts`, `src/app/robots.ts`, `src/app/manifest.ts` |
 | Icons | `src/app/icon.svg`, `src/app/favicon.ico`, `src/app/apple-icon.png` |
 
@@ -404,7 +406,8 @@ The site is hosted on Vercel, and every push to `main` updates it.
 1. Import the repository at [vercel.com/new](https://vercel.com/new) and keep the default build settings.
 2. Add `RESEND_API_KEY` under Environment Variables.
 3. Deploy.
-4. After connecting a domain, set `NEXT_PUBLIC_SITE_URL` to its full address and deploy again.
+4. To follow the site in Google Search, open [Search Console](https://search.google.com/search-console), add the site as a URL prefix, copy the code from the HTML tag check into `GOOGLE_SITE_VERIFICATION`, deploy again, then submit `sitemap.xml`.
+5. After connecting a domain, set `NEXT_PUBLIC_SITE_URL` to its full address and deploy again.
 
 These response headers are set in `next.config.ts`:
 
@@ -440,5 +443,5 @@ Copyright 2026 Ronak Kedia. The code is public so that it can be read. No licenc
 | Available for | Internships and freelance work |
 | Contact | [Contact form](https://ronak-portfolio-mu.vercel.app/#contact) |
 | GitHub | [RonakKedia7](https://github.com/RonakKedia7) |
-| LinkedIn | [ronakkedia7](https://linkedin.com/in/ronakkedia7) |
+| LinkedIn | [ronakkedia7](https://www.linkedin.com/in/ronakkedia7) |
 | LeetCode | [ronakkedia7](https://leetcode.com/u/ronakkedia7/) |

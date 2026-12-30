@@ -4,8 +4,8 @@ import { Header } from "@/components/layout/Header";
 import { InlineScript } from "@/components/ui/InlineScript";
 import { KeepPlace } from "@/components/ui/KeepPlace";
 import { OverIndicator } from "@/components/layout/OverIndicator";
-import { site } from "@/content/site";
-import { siteUrl } from "@/lib/deployment";
+import { StructuredData } from "@/components/ui/StructuredData";
+import { homeData } from "@/lib/structuredData";
 import { lightsOnScript } from "@/motion/scenes/lightsOn";
 import { About } from "@/components/sections/About";
 import { Contact } from "@/components/sections/Contact";
@@ -15,16 +15,6 @@ import { Hero } from "@/components/sections/Hero";
 import { MoreWork } from "@/components/sections/MoreWork";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
-
-const person = {
-  "@context": "https://schema.org",
-  "@type": "Person",
-  name: site.name,
-  url: siteUrl,
-  jobTitle: "Full-stack developer",
-  affiliation: { "@type": "CollegeOrUniversity", name: "National Institute of Technology Rourkela" },
-  sameAs: site.profiles.map((profile) => profile.href),
-};
 
 export default function Home() {
   return (
@@ -42,10 +32,7 @@ export default function Home() {
         <Experience />
         <Contact />
       </main>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(person).replace(/</g, "\\u003c") }}
-      />
+      <StructuredData data={homeData} />
     </>
   );
 }
