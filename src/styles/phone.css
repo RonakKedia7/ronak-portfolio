@@ -199,25 +199,9 @@ html:has(.menu[open]) {
    On a wide screen the ball lights a third of the width. The same share of a
    phone is a small pool, and the edge beside the ball catches the rest. */
 @media (max-width: 767px) {
-  :root {
-    --light: 8.5rem;
-  }
-
   /* The grain is a layer over the whole screen: a cost phones feel and hardly show. */
   body::after {
     display: none;
-  }
-
-  .panel {
-    background:
-      linear-gradient(
-          transparent calc(var(--by, -20rem) - 7rem),
-          rgb(255 62 120 / var(--near, 0)) var(--by, -20rem),
-          transparent calc(var(--by, -20rem) + 7rem)
-        )
-        right / 2px 100% no-repeat,
-      radial-gradient(var(--light) circle at var(--bx, 0) var(--by, 0), rgb(255 62 120 / calc(var(--near, 0) * 0.2)), transparent),
-      var(--color-stand);
   }
 
   /* A flat beam across: the row beside the ball lights up, and the next one waits. */

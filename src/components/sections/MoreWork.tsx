@@ -10,33 +10,31 @@ export function MoreWork() {
   return (
     <Section id="more-work" className="step-3">
       <Crease />
-      <div className="panel-lane">
-        {/* Down the side margin, clear of the panel. */}
-        <BallStop at={0.5} className="-top-28 left-[calc(var(--gutter)*-0.5-0.875rem)] w-7 max-md:hidden" />
-        <BallStop at={0.55} className="bottom-12 left-[calc(var(--gutter)*-0.5-0.875rem)] w-7 max-md:hidden" />
-        <BallStop className="-top-4 right-[calc(var(--gutter)*-0.5-0.5rem)] w-4 md:hidden" />
-        <BallStop at={0.7} className="bottom-0 right-[calc(var(--gutter)*-0.5-0.5rem)] w-4 md:hidden" />
-        <article id="vybe" aria-labelledby="vybe-title" data-ball-light className="panel">
-          <div className="panel-text">
-            <h3 id="vybe-title" className="panel-title">
-              Vybe
-            </h3>
-            <p>
-              A social app with posts, 24-hour stories and live chat. Retrying a
-              message never sends it twice, receipts show when it was delivered
-              and read, and a brief connection drop doesn’t show you as offline.
-            </p>
-            <p className="label">React, Express, MongoDB, Socket.IO</p>
-            <div className="actions">
-              <ButtonLink href={vybe.live}>Open the app</ButtonLink>
-              <ButtonLink href={vybe.code} outline>
-                View the code
-              </ButtonLink>
-            </div>
+      <article id="vybe" aria-labelledby="vybe-title" className="vybe">
+        <BallStop className="top-8 right-[calc(var(--gutter)*-0.5-0.5rem)] w-4 md:hidden" />
+        <div>
+          <h3 id="vybe-title" className="project-title">
+            Vybe
+          </h3>
+          <p className="project-story mt-6">
+            A social app with posts, 24-hour stories and live chat. Retrying a
+            message never sends it twice, receipts show when it was delivered
+            and read, and a brief connection drop doesn’t show you as offline.
+          </p>
+          <p className="label mt-6">React, Express, MongoDB, Socket.IO</p>
+          <div className="actions">
+            <ButtonLink href={vybe.live}>Open the app</ButtonLink>
+            <ButtonLink href={vybe.code} outline>
+              View the code
+            </ButtonLink>
           </div>
-          <ChatPreview />
-        </article>
-      </div>
+        </div>
+        <ChatPreview>
+          {/* Beside the last message, which goes through as the ball arrives. */}
+          <BallStop at={0.6} className="bottom-[24%] left-[calc(100%+0.75rem)] w-9 max-md:hidden" />
+          <BallStop at={0.7} className="bottom-[26%] right-[calc(var(--gutter)*-0.5-0.5rem)] w-4 md:hidden" />
+        </ChatPreview>
+      </article>
     </Section>
   );
 }

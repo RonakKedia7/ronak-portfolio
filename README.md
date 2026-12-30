@@ -43,7 +43,7 @@ An over in cricket has six balls, and the homepage has six sections. Each one is
 | 0.1 | Home | Name and introduction | Leaves the O and is hit by a cover drive drawn in light |
 | 0.2 | About | Introduction and player card | Lands on the crease and lights the text as it passes |
 | 0.3 | Featured Projects | RKS Jewellers and ScoreHigh | Draws a gold ring around RKS Jewellers, then lights the ScoreHigh scorecard as it passes the scoring buttons |
-| 0.4 | More Work | Vybe | Lights the panel from the side as a message crosses between two screens |
+| 0.4 | More Work | Vybe | Reaches a message that failed to send, and it goes through |
 | 0.5 | Skills and Experience | Roles, education, achievements, skills | Bounces on the dividing lines and lights the skills |
 | 0.6 | Resume and Contact | Resume, links, contact form | Is hit for six, floods the page pink and lands in the footer's O |
 
