@@ -41,7 +41,7 @@ An over in cricket has six balls, and the homepage has six sections. Each one is
 | Ball | Section | What it holds | What the ball does |
 | --- | --- | --- | --- |
 | 0.1 | Home | Name and introduction | Leaves the O and is hit by a cover drive drawn in light |
-| 0.2 | About | Introduction and player card | Lands on the crease and lights the text as it passes |
+| 0.2 | About | Introduction, portrait and player card | Lights the text, goes round behind the portrait and lands on the card |
 | 0.3 | Featured Projects | RKS Jewellers and ScoreHigh | Draws a gold ring around RKS Jewellers, then lights the ScoreHigh scorecard as it passes the scoring buttons |
 | 0.4 | More Work | Vybe | Reaches a message that failed to send, and it goes through |
 | 0.5 | Skills and Experience | Roles, education, achievements, skills | Bounces on the dividing lines and lights the skills |

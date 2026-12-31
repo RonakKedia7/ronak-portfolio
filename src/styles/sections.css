@@ -70,6 +70,26 @@
   padding-top: 0.5rem;
 }
 
+/* Dark until the ball comes round. The cutout rests on the line below it. */
+.portrait {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  width: 90%;
+}
+
+.portrait img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: opacity 0.7s;
+}
+
+.portrait[data-lit="false"] img {
+  opacity: 0.2;
+}
+
 .player-card dl > div {
   display: flex;
   align-items: baseline;
@@ -630,6 +650,15 @@
   .player-card {
     --landed: 100%;
   }
+  /* Between the text and the card, with room for the ball on the right. */
+  .player-card {
+    margin-top: 91.2%;
+  }
+  .portrait {
+    right: auto;
+    left: 0;
+    width: 84%;
+  }
   .actions .button {
     flex: 1 1 auto;
   }
@@ -699,6 +728,7 @@
   .chat-messages > p,
   .chat-status > span,
   .app-screen,
+  .portrait img,
   :is(.group-row, .player-card, .case-facts)::after {
     transition: none;
   }

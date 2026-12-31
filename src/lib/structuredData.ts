@@ -1,3 +1,4 @@
+import portrait from "@/assets/images/ronak-kedia.webp";
 import { education, skills } from "@/content/experience";
 import { site } from "@/content/site";
 import { siteUrl } from "@/lib/deployment";
@@ -16,6 +17,7 @@ const person = {
   name: site.name,
   alternateName: site.username,
   url: siteUrl,
+  image: `${siteUrl}${portrait.src}`,
   description: site.description,
   jobTitle: "Full-stack developer",
   affiliation: {
