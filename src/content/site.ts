@@ -12,7 +12,7 @@ export const site = {
   description:
     "Ronak Kedia is a full-stack developer studying Computer Science and Engineering at NIT Rourkela. Open to internships and freelance work.",
   email: "ronakkediaind@gmail.com",
-  resume: "/ronak-kedia-resume.pdf",
+  resume: `/ronak-kedia-resume.pdf?v=${process.env.RESUME_VERSION}`,
   profiles: [
     { label: "GitHub", href: profiles.github },
     { label: "LinkedIn", href: profiles.linkedin },

@@ -16,7 +16,7 @@ export function SmartLink({ href, children, rel = "", ...rest }: ComponentProps<
       </Link>
     );
   }
-  const leaves = !rest.download && (href.startsWith("http") || href.endsWith(".pdf"));
+  const leaves = !rest.download && (href.startsWith("http") || href.split("?")[0].endsWith(".pdf"));
   return (
     <a href={href} {...(leaves && { target: "_blank", rel: `${rel} noopener noreferrer`.trim() })} {...rest}>
       {children}
